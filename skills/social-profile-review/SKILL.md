@@ -1,14 +1,14 @@
 ---
 name: social-profile-review
-description: Review and rewrite a social media profile or business page. Covers name, bio or headline, about text, link, picture, pinned posts and contact buttons, for LinkedIn, X, Instagram, Facebook, TikTok, YouTube, Threads, Pinterest or a Google Business Profile. Use for "improve my bio", "review my profile", or setting up a new page.
+description: Review and rewrite a profile, bio, headline, about text or business page on any network. Use for 'improve my bio', LinkedIn profiles or setting up a new page.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Social profile review
 
-Read `references/house-rules.md`, and `social/brand.md` if it exists. Work from what the person pastes, a screenshot, or a public page you are allowed to open. Do not log in for them.
+Read `references/house-rules.md`, and `social/brand.md` and `social/style-rules.md` if they exist. Work from what the person pastes, a screenshot, or a public page you are allowed to open. Do not log in for them.
 
 ## The five-second test
 Look at the top of the profile only, then answer without scrolling:
@@ -31,6 +31,12 @@ An answer you cannot give is the first thing to fix.
 | Pinned posts | Do the first ones show the best work, and is it still true? |
 | Contact | Does the button work, and does somebody answer? |
 | Old promises | Expired offers, past events, former staff |
+
+## For LinkedIn, also
+- **Headline:** what you do for whom, then the title. People see it next to every comment.
+- **About:** first two lines carry it. One problem you solve, one proof, one way to reach you. In the first person.
+- **Experience:** results and what was your part in them, not a list of duties.
+- **Featured:** three things at most, each one a proof.
 
 ## Rewrite
 - Give two bios that differ in what they put first: the result, or the proof.

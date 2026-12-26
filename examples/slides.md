@@ -14,4 +14,4 @@ The phone downloads a picture made for a **poster**, then shrinks it.
 - Resize to 1200 pixels
 - Save as WebP
 - Test on your own phone
-> Example text. Replace it with your own.
+> An example. Write your own words here.

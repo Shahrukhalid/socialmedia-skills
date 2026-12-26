@@ -1,9 +1,26 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
-- Reminders: the skill now explains how to give the time zone on Windows.
-- Tests run on every system again.
+Fifteen new skills, 26 in all:
+
+- **Voice:** human editor, style learner, story bank, second opinion.
+- **Ideas:** hook lab, idea finder, competitor review, campaign planner.
+- **People:** conversation tracker, audience review, team program, crisis helper.
+- **Reach:** language adapter, local business, video maker.
+
+New free tools:
+
+- Style check: compares a draft with your own texts, finds stock patterns, shows facts an edit changed, and shows what you corrected.
+- Video kit: cuts pauses, makes a video vertical, evens the sound, burns in subtitles, saves a cover.
+- Follow-up list, returning readers, and a reader for public Bluesky and Mastodon posts.
+
+Better:
+
+- The first eleven skills now use your stories, your style rules and 24 kinds of openings.
+- Shorter descriptions, so apps with little room still see every skill.
+- Reminders explain how to give the time zone on Windows.
+- A simpler README.
 
 ## 0.1.0
 

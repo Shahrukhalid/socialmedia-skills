@@ -1,14 +1,14 @@
 ---
 name: social-carousel-writer
-description: Plan and write a swipeable carousel or slide post for Instagram, LinkedIn documents, TikTok photos, Threads or Facebook, with slide text, layout notes, alt text and caption. Use when someone asks for a carousel, a slide post, a photo series, or to turn a list or article into slides for social media.
+description: Plan, write and make a carousel as finished PNG and PDF slides for Instagram, LinkedIn, TikTok or Facebook. Use for slide posts or turning a list into slides.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Social carousel writer
 
-Read `references/house-rules.md` and the platform's part of `references/platform-notes.md`. Read `social/brand.md` if it exists.
+Read `references/house-rules.md` and the platform's part of `references/platform-notes.md`. Read `social/brand.md`, `social/style-rules.md` and `social/facts.md` if they exist. `references/openings.md` helps with the cover.
 
 ## Is it a carousel?
 Yes, if the reader gains something by going step by step: a method, a comparison, a before and after, a set of examples. If one picture and four sentences do the job, say so and write that instead.

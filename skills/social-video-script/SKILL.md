@@ -1,14 +1,14 @@
 ---
 name: social-video-script
-description: Write a short vertical video script for TikTok, Instagram Reels, YouTube Shorts or Facebook Reels, with spoken words, shots, on-screen text, timing, caption and title. Use when someone wants a reel, a short, a TikTok, a talking-head script or a storyboard for a short social media video.
+description: Write a short vertical video script for TikTok, Reels or YouTube Shorts with spoken words, shots, on-screen text, caption and subtitles. Use for a reel, talking-head or storyboard.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Social video script
 
-Read `references/house-rules.md` and the TikTok, Instagram and YouTube parts of `references/platform-notes.md`. Read `social/brand.md` if it exists.
+Read `references/house-rules.md` and the TikTok, Instagram and YouTube parts of `references/platform-notes.md`. Read `social/brand.md`, `social/style-rules.md` and `social/stories.md` if they exist. For the first sentence, use `references/openings.md`.
 
 ## Before writing
 Find out, or decide and say so:
@@ -57,3 +57,6 @@ Rules for the table:
 
 ## Two versions, not ten
 Offer one other opening with a different first picture. It is the part worth testing.
+
+## After filming
+social-video-maker cuts the pauses, makes the vertical file and burns in the subtitles on this computer.

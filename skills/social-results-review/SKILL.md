@@ -1,9 +1,9 @@
 ---
 name: social-results-review
-description: Read exported social media numbers and say what to repeat, change or stop. Compares each post with the account's own median, by platform, format or weekday, and warns when there are too few posts to tell. Use for analytics, a monthly report, "why did this post do badly", or a CSV export from any social platform or scheduler.
+description: Read exported numbers and say what to repeat, change or stop. Compares posts with the account's own median and warns when there are too few. Use for analytics or reports.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Social results review

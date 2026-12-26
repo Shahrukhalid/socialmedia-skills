@@ -1,9 +1,9 @@
 ---
 name: social-brand-setup
-description: Set up a brand's voice and facts for social media. Interviews the owner, reads their website or past posts, and writes social/brand.md and social/facts.md, which the other social skills read. Use it first, or when someone says posts do not sound like them, wants a tone of voice, or starts social media for a new business.
+description: Set up a brand for social media. Interviews the owner, reads their website or posts, and saves voice, facts and samples for the other social skills. Use first, or for a tone of voice.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Social brand setup
@@ -23,8 +23,9 @@ Read `references/house-rules.md` first.
    - What should somebody do after reading: call, visit, book, buy, reply?
 3. **Learn the voice from the samples**, not from adjectives. Note sentence length, greeting habits, humour, how they address people, mixed languages, favourite words, emoji use. Quote two or three real phrases as evidence. With no sample, say that the voice is a first guess.
 4. **Write `social/brand.md`** with the template below. Keep it to one page.
-5. **Write `social/facts.md`**: one line per claim, with its source and date. Put unproven claims under "Not to be used yet" and say what proof is missing.
-6. **Prove it.** Write the same small message twice, once plain and once in their voice. Ask which words are wrong. Correct the file, not only the sample.
+5. **Save their samples** in `social/voice/`, one file per text, exactly as they wrote them. Then `python3 scripts/style_check.py learn social/voice` measures them, and says if there is too little.
+6. **Write `social/facts.md`**: one line per claim, with its source and date. Put unproven claims under "Not to be used yet" and say what proof is missing.
+7. **Prove it.** Write the same small message twice, once plain and once in their voice. Ask which words are wrong. Correct the file, not only the sample.
 
 ## Template for social/brand.md
 
@@ -61,3 +62,5 @@ Legal or trade rules the owner named
 ## Done when
 - The owner has read both files and corrected them at least once.
 - Every fact has a source, and nothing private is in either file.
+
+Next, if they have ten more minutes: social-story-bank collects the material that makes posts worth reading.

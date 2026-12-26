@@ -1,0 +1,75 @@
+{
+  "checked": "2026-12-26",
+  "note": "Limits only. No reach or ranking claims. 'basis' says where a number comes from: official = the platform's own documentation, secondary = a publishing tool's documentation, because the platform does not publish the number on a page we could read.",
+  "platforms": {
+    "linkedin": {
+      "name": "LinkedIn", "count": "utf16", "text_max": 3000,
+      "basis": "secondary", "source": "https://support.buffer.com/article/588-character-limits-for-each-social-network",
+      "posting": "Members post with w_member_social, company pages with w_organization_social.",
+      "posting_source": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api"
+    },
+    "x": {
+      "name": "X", "count": "x_weighted", "text_max": 280, "thread": true,
+      "basis": "official", "source": "https://docs.x.com/fundamentals/counting-characters",
+      "posting": "No free API plan is listed. Creating a post is billed, and a post with a link costs more than one without.",
+      "posting_source": "https://docs.x.com/x-api/getting-started/pricing"
+    },
+    "instagram": {
+      "name": "Instagram", "count": "utf16_newline2", "text_max": 2200, "hashtags_max": 30, "mentions_max": 20, "alt_max": 1000,
+      "links": "not_clickable", "media": "required", "carousel_max": 10,
+      "basis": "official", "source": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media",
+      "posting": "Professional accounts only. Media must sit on a public web address while it is being published.",
+      "posting_source": "https://developers.facebook.com/docs/instagram-platform/content-publishing/"
+    },
+    "facebook": {
+      "name": "Facebook Page", "count": "utf16", "text_max": 5000,
+      "basis": "secondary", "source": "https://support.buffer.com/article/588-character-limits-for-each-social-network"
+    },
+    "threads": {
+      "name": "Threads", "count": "codepoints_emoji_bytes", "text_max": 500, "links_max": 5, "hashtags_max": 1, "thread": true, "carousel_max": 20,
+      "basis": "official", "source": "https://developers.facebook.com/documentation/threads/overview",
+      "extra_source": "https://developers.facebook.com/docs/threads/posts/"
+    },
+    "tiktok": {
+      "name": "TikTok video", "count": "utf16", "text_max": 2200, "media": "video",
+      "basis": "official", "source": "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post",
+      "posting": "Apps that TikTok has not reviewed can only publish privately. Tools that only serve your own accounts are not accepted for review.",
+      "posting_source": "https://developers.tiktok.com/docs/en/content-sharing-guidelines"
+    },
+    "tiktok-photo": {
+      "name": "TikTok photos", "count": "utf16", "title_max": 90, "text_max": 4000, "media": "required", "carousel_max": 35,
+      "basis": "official", "source": "https://developers.tiktok.com/docs/en/content-posting-api-reference-photo-post"
+    },
+    "youtube": {
+      "name": "YouTube", "count": "utf8_bytes", "text_max": 5000, "title_required": true, "title_max": 100, "title_count": "codepoints", "tags_total_max": 500,
+      "forbidden": "<>", "media": "video",
+      "basis": "official", "source": "https://developers.google.com/youtube/v3/docs/videos"
+    },
+    "pinterest": {
+      "name": "Pinterest", "count": "utf16", "title_max": 100, "text_max": 800, "alt_max": 500, "media": "required",
+      "basis": "secondary", "source": "https://www.socialync.io/blog/pinterest-api-posting-guide-2026.md",
+      "note": "Some publishing tools stop at 500 characters. Stay under 500 if you post through one."
+    },
+    "bluesky": {
+      "name": "Bluesky", "count": "graphemes", "text_max": 300, "bytes_max": 3000, "thread": true, "carousel_max": 4,
+      "basis": "secondary", "source": "https://www.mintlify.com/bluesky-social/atproto/lexicon/bsky/feed"
+    },
+    "mastodon": {
+      "name": "Mastodon", "count": "mastodon", "text_max": 500, "thread": true, "carousel_max": 4,
+      "basis": "official", "source": "https://docs.joinmastodon.org/user/posting/",
+      "note": "500 is the default. Each server can set its own number: pass --limit."
+    },
+    "telegram": {
+      "name": "Telegram message", "count": "utf16", "text_max": 4096,
+      "basis": "official", "source": "https://core.telegram.org/bots/api/methods/sendmessage.md"
+    },
+    "telegram-photo": {
+      "name": "Telegram photo caption", "count": "utf16", "text_max": 1024, "media": "required",
+      "basis": "official", "source": "https://core.telegram.org/bots/api/methods/sendphoto.md"
+    },
+    "google-business": {
+      "name": "Google Business Profile", "count": "codepoints", "text_max": 1500,
+      "basis": "secondary", "source": "https://support.buffer.com/article/588-character-limits-for-each-social-network"
+    }
+  }
+}

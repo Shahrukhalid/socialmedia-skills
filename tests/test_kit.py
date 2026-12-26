@@ -3,28 +3,36 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import threading
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from unittest import mock
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
-for part in ("shared", "tools", ".", "skills/social-results-review/scripts", "skills/social-video-script/scripts",
-             "skills/social-content-calendar/scripts", "skills/social-carousel-writer/scripts", "skills/social-post-publisher/scripts"):
+for part in ("shared", "tools", ".",
+             "skills/social-content-calendar/scripts", "skills/social-carousel-writer/scripts", "skills/social-post-publisher/scripts",
+             "skills/social-video-maker/scripts", "skills/social-conversation-tracker/scripts", "skills/social-audience-review/scripts"):
     sys.path.append(str(ROOT / part))
 import build  # noqa: E402
 import check_post as cp  # noqa: E402
+import followups  # noqa: E402
 import install  # noqa: E402
 import make_reminders  # noqa: E402
 import make_slides  # noqa: E402
 import make_subtitles  # noqa: E402
 import publish_post  # noqa: E402
+import read_public  # noqa: E402
 import review_results  # noqa: E402
+import style_check  # noqa: E402
+import video_kit  # noqa: E402
+import who_engaged  # noqa: E402
 
 FAMILY = "\U0001F469\u200d\U0001F469\u200d\U0001F467"
 RULES = json.loads((ROOT / "shared/platforms.json").read_text(encoding="utf-8"))["platforms"]
@@ -337,6 +345,156 @@ class Publishing(unittest.TestCase):
             self.assertEqual(run(publish_post.main, "mastodon", "p.txt", "--send", code)[0], 1)
 
 
+class Style(unittest.TestCase):
+    MINE = ("A client called me on Friday because his shop took nine seconds to open. I looked at the photos first. They came straight "
+            "from his camera, and nobody had told him that matters. We made them smaller, and that was most of it.",
+            "I get asked about hosting a lot. My answer is boring. Check your pictures and your plugins before you pay for a bigger server. "
+            "Most of the time the server is fine, and if it still feels slow after that, we talk.")
+    ROBOT = ("In today's fast-paced digital world, speed is crucial. It's not just about rankings, it's about trust.\n\nHere's the thing: slow "
+             "shops lose.\n\nThe result? More sales.\n\nFast. Simple. Effective.\n\nWe leverage caching, images, and code. You get speed, "
+             "trust, and growth.\n\nThoughts?")
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.dir = Path(d.name)
+        (self.dir / "voice").mkdir()
+        for i, text in enumerate(self.MINE):
+            (self.dir / "voice" / "{}.txt".format(i)).write_text(text, encoding="utf-8")
+
+    def test_patterns(self):
+        self.assertGreaterEqual(len(style_check.patterns(self.ROBOT)), 8)
+        for text in self.MINE:
+            self.assertEqual(style_check.patterns(text), [])
+
+    def test_check_and_learn(self):
+        f = self.dir / "d.txt"
+        f.write_text(self.ROBOT, encoding="utf-8")
+        code, out, _ = run(style_check.main, "check", f, "--voice", self.dir / "voice")
+        self.assertEqual(code, 0)
+        self.assertIn("differs: words per sentence", out)
+        f.write_text(self.MINE[0], encoding="utf-8")
+        self.assertIn("0 differences, 0 patterns", run(style_check.main, "check", f, "--voice", self.dir / "voice")[1])
+        self.assertIn("Only general patterns", run(style_check.main, "check", f, "--voice", self.dir / "none")[1])
+        self.assertIn("That is little", run(style_check.main, "learn", self.dir / "voice")[1])
+        (self.dir / "empty").mkdir()
+        self.assertEqual(run(style_check.main, "learn", self.dir / "empty")[0], 2)
+
+    def test_facts(self):
+        old = 'Load time went from 9 to 3 seconds for Ali. It does not need new hosting. See https://a.example/x and @ali_shop.'
+        self.assertEqual(style_check.compare_facts(old, "Ali's shop went from 9 to 3 seconds. New hosting is not needed. @ali_shop, https://a.example/x"), ([], []))
+        lost, added = style_check.compare_facts(old, "Load time went from 9 to 2 seconds for Sara. It needs new hosting.")
+        self.assertIn(("number", "3"), lost)
+        self.assertIn(("word for no", "not"), lost)
+        self.assertIn(("link", "https://a.example/x"), lost)
+        self.assertIn(("number", "2"), added)
+        self.assertIn(("name", "Sara"), added)
+        self.assertEqual(style_check.compare_facts("It cost 1,200 dollars.", "It cost 1200 dollars."), ([], []))
+
+    def test_edits(self):
+        got = style_check.edits("We are excited to share news. The shop opens at nine. Come early.", "The shop opens at ten. Come early.")
+        self.assertEqual((got["kept"], got["cut"]), (1, ["We are excited to share news."]))
+        self.assertEqual(got["changed"], [("The shop opens at nine.", "The shop opens at ten.")])
+
+    def test_other_scripts(self):
+        self.assertEqual(style_check.measure("\u06cc\u06c1 \u0627\u06cc\u06a9 \u0628\u0627\u062a \u06c1\u06d2\u06d4 \u062f\u0648\u0633\u0631\u06cc \u0628\u0627\u062a\u06d4")[0]["sentence"], 3)
+
+
+class People(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.dir = Path(d.name)
+
+    def test_followups(self):
+        f, day = self.dir / "c.csv", date(2027, 1, 10)
+
+        def go(*args, on=day):
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                return followups.main(["--file", str(f)] + list(args), today=on), out.getvalue() + err.getvalue()
+
+        add = ("add", "--who", "Sara", "--where", "https://a.example/1", "--about", "price")
+        self.assertEqual(go(*add)[0], 0)
+        self.assertEqual(go(*add)[0], 2)
+        self.assertIn("0 due, 1 waiting", go("due")[1])
+        self.assertIn("1 due, 0 waiting", go("due", on=date(2027, 1, 12))[1])
+        self.assertIn("open, look again on 2027-01-17", go("answered", "1", on=date(2027, 1, 12))[1])
+        self.assertIn("last try", go("due", on=date(2027, 1, 17))[1])
+        self.assertIn("closed", go("answered", "1", on=date(2027, 1, 17))[1])
+        self.assertIn("0 due, 0 waiting", go("due", on=date(2027, 3, 1))[1])
+        self.assertEqual(go("close", "9")[0], 2)
+        self.assertEqual(go("add", "--who", "B", "--where", "x", "--about", "y", "--next", "soon")[0], 2)
+
+    def test_who_engaged(self):
+        a, b = self.dir / "a.csv", self.dir / "b.csv"
+        a.write_text("Name,Headline,Comment\nAli,Shop owner,How much?\nSara,Student of design,\n", encoding="utf-8")
+        b.write_text("Name,Headline\nali,Shop owner\nOmar,Co-owner and student\n", encoding="utf-8")
+        code, out, _ = run(who_engaged.main, a, b, "--fit", "owner", "--not", "student")
+        self.assertEqual(code, 0)
+        self.assertIn("3 people on 2 posts, 1 wrote a comment, 1 came back", out)
+        self.assertIn("1 of 3", out)
+        self.assertIn("nobody was judged", run(who_engaged.main, a)[1])
+
+    def test_read_public(self):
+        def post(handle, text, key):
+            return {"author": {"handle": handle}, "record": {"text": text, "createdAt": "2026-12-01T10:00:00Z"}, "uri": "at://x/y/" + key, "likeCount": 2}
+
+        thread = {"thread": {"post": post("me.example", "Hello", "1"), "replies": [{"post": post("you.example", "=1+1", "2"), "replies": []}]}}
+        table = self.dir / "r.csv"
+        with mock.patch.object(read_public, "get", return_value=thread) as get:
+            code, out, err = run(read_public.main, "https://bsky.app/profile/me.example/post/3abc", "--csv", table)
+        self.assertEqual(code, 0, err)
+        self.assertIn("app.bsky.feed.getPostThread", get.call_args[0][0])
+        self.assertIn("  you.example", out)
+        self.assertIn("'=1+1", table.read_text(encoding="utf-8"))
+
+        def status(number, parent, text):
+            return {"id": number, "in_reply_to_id": parent, "content": text, "account": {"acct": "a" + number}, "created_at": "2026-12-01", "url": "u"}
+
+        answers = [status("10", None, "<p>One<br>two &amp; three</p>"), {"descendants": [status("11", "10", "<p>Yes</p>"), status("12", "11", "<p>No</p>")]}]
+        with mock.patch.object(read_public, "get", side_effect=answers), mock.patch.object(read_public, "public_host"):
+            got = read_public.read("https://social.example/@me/10")
+        self.assertEqual([p["depth"] for p in got], [0, 1, 2])
+        self.assertEqual(got[0]["comment"], "One\ntwo & three")
+
+    def test_read_only_public_places(self):
+        for bad in ("https://www.linkedin.com/posts/x", "http://social.example/@me/10", "file:///etc/passwd", "https://social.example:8080/@me/10"):
+            with self.assertRaises(ValueError):
+                read_public.read(bad)
+        for address in ("127.0.0.1", "10.0.0.5", "192.168.1.1", "169.254.169.254"):
+            with mock.patch.object(read_public.socket, "getaddrinfo", return_value=[(0, 0, 0, "", (address, 443))]), self.assertRaises(ValueError):
+                read_public.public_host("inside.example")
+
+
+class Video(unittest.TestCase):
+    def test_parts(self):
+        self.assertEqual(video_kit.keep_parts(10, [(2, 4), (8, 10)], .1), [(0.0, 2.1), (3.9, 8.1)])
+        self.assertEqual(video_kit.keep_parts(5, [], .1), [(0.0, 5)])
+        self.assertEqual(video_kit.keep_parts(5, [(0, 5)], 0), [])
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is not installed")
+    def test_whole_way(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            raw = d / "my raw's.mp4"
+            subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=25:d=4", "-f", "lavfi", "-i",
+                            "sine=f=300:d=4,volume='if(between(t,1.5,3),0,1)':eval=frame", "-shortest", "-pix_fmt", "yuv420p", str(raw)], check=True)
+            self.assertEqual(run(video_kit.main, "tighten", raw, "-o", d / "1.mp4")[0], 0)
+            short = video_kit.look(d / "1.mp4")["seconds"]
+            self.assertTrue(2.4 < short < 3.1, short)
+            code, _, err = run(video_kit.main, "vertical", d / "1.mp4", "-o", d / "2.mp4", "--fit", "blur")
+            self.assertEqual(code, 0, err)
+            now = video_kit.look(d / "2.mp4")
+            self.assertEqual((now["w"], now["h"], now["sound"]), (1080, 1920, True))
+            (d / "s.srt").write_text(make_subtitles.srt("Two short lines. Here they are.", 2), encoding="utf-8")
+            code, _, err = run(video_kit.main, "captions", d / "2.mp4", d / "s.srt", "-o", d / "3.mp4")
+            self.assertTrue(code == 0 or "full build" in err, err)
+            self.assertEqual(run(video_kit.main, "cover", d / "2.mp4", "--at", "1", "-o", d / "c.png")[0], 0)
+            self.assertEqual(run(video_kit.main, "vertical", raw, "-o", raw)[0], 1)
+            self.assertEqual([p.name for p in d.iterdir() if ".part" in p.name], [])
+
+
 class Kit(unittest.TestCase):
     def test_skills(self):
         with contextlib.redirect_stdout(io.StringIO()) as out:
@@ -346,6 +504,16 @@ class Kit(unittest.TestCase):
                 copy = ROOT / "skills" / skill / ("references" if f.endswith(".md") else "scripts") / f
                 self.assertEqual(copy.read_bytes(), (ROOT / "shared" / f).read_bytes(), str(copy))
         del out
+
+    def test_every_named_skill_exists(self):
+        for f in list(ROOT.glob("skills/*/SKILL.md")) + [ROOT / "README.md"]:
+            for name in set(re.findall(r"\bsocial-[a-z]+(?:-[a-z]+)+", f.read_text(encoding="utf-8"))):
+                self.assertTrue((ROOT / "skills" / name).is_dir(), "{} names {}".format(f, name))
+
+    def test_commands_in_skills_are_real(self):
+        for f in ROOT.glob("skills/*/SKILL.md"):
+            for script in set(re.findall(r"python3 (scripts/\w+\.py)", f.read_text(encoding="utf-8"))):
+                self.assertTrue((f.parent / script).is_file(), "{} runs {}".format(f.parent.name, script))
 
 
 if __name__ == "__main__":

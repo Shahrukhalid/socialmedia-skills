@@ -1,9 +1,9 @@
 ---
 name: social-post-checker
-description: Check a finished social media post before it goes out. Tests length, hashtags, links, title and leftover placeholders with a script, then checks facts, advertising labels, privacy, tone and alt text. Use when someone asks "is this ready to post", wants a review of a caption, tweet, thread or description, or needs the character count for a platform.
+description: Check a finished post before it goes out. Counts length, tags and links the way each network does, then checks facts, voice, privacy and labels. Use for 'is this ready' or character counts.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Social post checker
@@ -21,13 +21,21 @@ python3 scripts/check_post.py --list
 
 It counts the way each platform counts: links, emoji, line breaks and bytes differ. `--list` shows every limit with its source and the date it was checked. Limits marked `secondary` come from a publishing tool, because the platform does not publish the number where we could read it. If the date is more than six months old, open the source and check again.
 
-## 2. Read it as four people
+## 2. Compare it with their own writing
+
+```bash
+python3 scripts/style_check.py check social/drafts/post.txt --voice social/voice
+```
+
+It names differences from the person's own texts, and stock patterns. Pass on only the two or three that a reader would notice. Then check the rules marked "always" in `social/style-rules.md`, if the file exists.
+
+## 3. Read it as four people
 - **A customer:** what do I get, and what do I do next?
 - **A competitor's lawyer:** which claim would I ask proof for?
 - **Somebody who was there:** did it happen like this?
 - **A person using a screen reader:** do the picture's alt text and the hashtags make sense when read aloud?
 
-## 3. Go through the list
+## 4. Go through the list
 - [ ] Every number, name, date and price has a source
 - [ ] Quotes are word for word, and the speaker agreed
 - [ ] Advertising, gifts and affiliate links are named near the start
@@ -39,7 +47,7 @@ It counts the way each platform counts: links, emoji, line breaks and bytes diff
 
 Mark what you could not check yourself. Never tick a box on trust.
 
-## 4. Report
+## 5. Report
 
 ```
 Verdict: ready | small fixes | stop

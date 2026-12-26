@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the skills to a folder your coding app reads.
+"""Copy the 26 skills to a folder your app reads.
 
     python3 install.py                       all projects:  ~/.agents/skills
     python3 install.py --project .           one project:   ./.agents/skills

@@ -1,9 +1,9 @@
 ---
 name: social-content-calendar
-description: Plan a week or a month of social media posts that the person can really produce. Sets subjects, platforms, formats, dates and the raw material each post needs, and writes social/calendar.md. Use for a content plan, posting schedule, editorial calendar, campaign or launch plan on social media.
+description: Plan a week or month of posts the person can really produce, with dates, formats, material and phone reminders. Use for a content plan or posting schedule.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Social content calendar
@@ -39,7 +39,4 @@ python3 scripts/make_reminders.py social/calendar.md --zone Asia/Karachi -o soci
 
 Write dates like 2027-01-31 and times like 18:30. Rows without both are named and left out. Windows often does not know zone names: give the shift instead, `--zone +05:00`. A shift does not follow summer time, so in countries that change their clocks make one file for each period.
 
-## For a launch or campaign
-Work back from the day. Before: the problem and who it hurts. On the day: what it is, what it costs, where to get it. After: first questions answered, first honest results. Keep one message through all of it.
-
-Offer to write the first two posts with social-post-writer. Do not write the whole month unasked.
+For ideas use social-idea-finder, for a launch social-campaign-planner. Offer to write the first two posts with social-post-writer. Do not write the whole month unasked.

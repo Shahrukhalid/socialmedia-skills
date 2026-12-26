@@ -26,6 +26,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
+      - name: Get ffmpeg for the video test
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
       - run: python tools/build.py --check
       - run: python -m unittest discover -s tests -v
       - name: Make the example slides

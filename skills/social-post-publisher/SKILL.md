@@ -1,9 +1,9 @@
 ---
 name: social-post-publisher
-description: Publish or schedule an approved social media post for free. Posts to Bluesky, Mastodon and Telegram through their own APIs, opens X and Threads with the text filled in, and prepares a copy-and-paste kit for LinkedIn, Instagram, Facebook, TikTok, YouTube and Pinterest. Use only after the person has seen the final text and wants it out.
+description: Publish an approved post for free. Bluesky, Mastodon and Telegram directly, X and Threads with the text filled in, a copy kit for all others. Only after the person has seen the final text.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Social post publisher

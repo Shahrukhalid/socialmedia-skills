@@ -4,8 +4,9 @@ Please report a problem privately: open the **Security** tab of this repository 
 
 What the kit does with your data:
 
-- The checker, slides, subtitles, reminders and results tools read local files and send nothing.
-- Only `publish_post.py` uses the network. It talks to the network you name and to no one else.
+- All tools read local files and send nothing, except these two.
+- `publish_post.py` talks to the network you name and to no one else.
+- `read_public.py` reads public posts on Bluesky and Mastodon, without an account. It refuses addresses inside your own network.
 - Keys are read from the environment, never from the command line, the chat or a file, and they are not printed. A key is not sent on when a server redirects.
 - Slides use a separate, temporary browser profile.
 

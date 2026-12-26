@@ -41,6 +41,10 @@ Everything the person owns lives in a `social/` folder in their project, never i
 |---|---|
 | `social/brand.md` | who they are, who they talk to, how they sound, what they never say |
 | `social/facts.md` | claims that may be used, each with its source and date |
+| `social/style-rules.md` | how they write, as rules they approved |
+| `social/voice/` | texts they wrote themselves, one file each |
+| `social/stories.md` | true stories, and whether each may be told |
+| `social/conversations.csv` | open talks that need an answer |
 | `social/calendar.md` | the plan |
 | `social/drafts/` | texts waiting for a yes |
 | `social/results/` | exported numbers and reviews |

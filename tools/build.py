@@ -11,19 +11,40 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RULES = ["house-rules.md"]
 NOTES = ["platform-notes.md"]
+HUMAN = ["human-writing.md"]
+OPENINGS = ["openings.md"]
 CHECK = ["check_post.py", "platforms.json"]
+STYLE = ["style_check.py", "plain-words.json"]
+READ = ["read_public.py"]
+RESULTS = ["review_results.py"]
+SUBTITLES = ["make_subtitles.py"]
 NEEDS = {
-    "social-brand-setup": RULES,
-    "social-post-writer": RULES + NOTES + CHECK,
-    "social-post-adapter": RULES + NOTES + CHECK,
-    "social-video-script": RULES + NOTES + CHECK,
-    "social-carousel-writer": RULES + NOTES + CHECK,
+    "social-audience-review": RULES + READ,
+    "social-brand-setup": RULES + STYLE,
+    "social-campaign-planner": RULES,
+    "social-carousel-writer": RULES + NOTES + OPENINGS + CHECK,
+    "social-competitor-review": RULES + READ + RESULTS,
     "social-content-calendar": RULES,
-    "social-reply-writer": RULES,
-    "social-post-checker": RULES + CHECK,
+    "social-conversation-tracker": RULES + READ,
+    "social-crisis-helper": RULES,
+    "social-hook-lab": RULES + OPENINGS + READ,
+    "social-human-editor": RULES + HUMAN + STYLE,
+    "social-idea-finder": RULES,
+    "social-language-adapter": RULES + CHECK + STYLE,
+    "social-local-business": RULES + NOTES + CHECK,
+    "social-post-adapter": RULES + NOTES + HUMAN + OPENINGS + CHECK + STYLE,
+    "social-post-checker": RULES + CHECK + STYLE,
     "social-post-publisher": RULES + CHECK,
+    "social-post-writer": RULES + NOTES + HUMAN + OPENINGS + CHECK + STYLE,
     "social-profile-review": RULES,
-    "social-results-review": RULES,
+    "social-reply-writer": RULES + READ,
+    "social-results-review": RULES + RESULTS,
+    "social-second-opinion": RULES,
+    "social-story-bank": RULES,
+    "social-style-learner": RULES + STYLE,
+    "social-team-program": RULES,
+    "social-video-maker": RULES + SUBTITLES,
+    "social-video-script": RULES + NOTES + OPENINGS + CHECK + SUBTITLES,
 }
 
 
