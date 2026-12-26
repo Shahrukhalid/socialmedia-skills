@@ -14,11 +14,16 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python: ["3.9", "3.14"]
+        python: ["3.14"]
+        include:
+          # The newest Linux image no longer offers Python 3.9.
+          - {os: ubuntu-24.04, python: "3.9"}
+          - {os: macos-latest, python: "3.9"}
+          - {os: windows-latest, python: "3.9"}
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - run: python tools/build.py --check

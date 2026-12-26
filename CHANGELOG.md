@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Reminders: the skill now explains how to give the time zone on Windows.
+- Tests run on every system again.
+
 ## 0.1.0
 
 First version.

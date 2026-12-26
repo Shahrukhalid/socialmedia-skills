@@ -1,4 +1,4 @@
-# Nexonic Social Media Skills
+# Social Media Skills
 
 Eleven free skills that turn your coding app into a careful social media assistant: it learns how you write, plans, writes, makes slides and subtitles, checks every limit, and publishes only after your yes.
 

@@ -7,7 +7,7 @@ import sys
 import tempfile
 import threading
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from unittest import mock
@@ -160,13 +160,21 @@ class Tools(unittest.TestCase):
                 "| 2027-02-01 | 6:05 pm | X | Second | help | - | draft |\n"
                 "| soon | 18:30 | X | Someday | help | - | draft |\n"
                 "| 2027-02-02 | 09:00 | X | Old | help | - | published |\n")
-        zone = timezone.utc if make_reminders.ZoneInfo is None else make_reminders.ZoneInfo("Asia/Karachi")
+        zone = timezone(timedelta(hours=5))
         made, n, skipped = make_reminders.build(plan, zone, 10, datetime(2027, 1, 1, tzinfo=timezone.utc))
         self.assertEqual((n, skipped), (2, ["X: Someday"]))
         self.assertIn("DTSTART:20270131T133000Z", made)
         self.assertIn("DTSTART:20270201T130500Z", made)
         self.assertIn("New price list\\, simple", made)
         self.assertTrue(all(len(x.encode()) <= 75 for x in made.split("\r\n")))
+        f = self.dir / "calendar.md"
+        f.write_text(plan, encoding="utf-8")
+        out = self.dir / "r.ics"
+        self.assertEqual(run(make_reminders.main, f, "--zone", "+05:00", "-o", out)[0], 0)
+        self.assertIn(b"DTSTART:20270131T133000Z", out.read_bytes())
+        code, _, err = run(make_reminders.main, f, "--zone", "No/Where", "-o", out)
+        self.assertEqual(code, 2)
+        self.assertIn("+05:00", err)
 
     def test_slides(self):
         (self.dir / "p.png").write_bytes(b"\x89PNG")

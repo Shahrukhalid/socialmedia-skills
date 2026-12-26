@@ -37,7 +37,7 @@ Offer this once the plan has a yes. It makes a calendar file that opens on any p
 python3 scripts/make_reminders.py social/calendar.md --zone Asia/Karachi -o social/reminders.ics
 ```
 
-Write dates like 2027-01-31 and times like 18:30. Rows without both are named and left out.
+Write dates like 2027-01-31 and times like 18:30. Rows without both are named and left out. Windows often does not know zone names: give the shift instead, `--zone +05:00`. A shift does not follow summer time, so in countries that change their clocks make one file for each period.
 
 ## For a launch or campaign
 Work back from the day. Before: the problem and who it hurts. On the day: what it is, what it costs, where to get it. After: first questions answered, first honest results. Keep one message through all of it.
