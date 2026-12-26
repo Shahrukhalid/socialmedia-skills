@@ -13,7 +13,7 @@ New free tools:
 
 - Style check: compares a draft with your own texts, finds stock patterns, shows facts an edit changed, and shows what you corrected.
 - Video kit: cuts pauses, makes a video vertical, evens the sound, burns in subtitles, saves a cover.
-- Works with ffmpeg 4 to 9, also with mono recordings.
+- Works with ffmpeg 4 to 9, also with mono recordings, and checks that picture and sound stay together.
 - Follow-up list, returning readers, and a reader for public Bluesky and Mastodon posts.
 
 Better:

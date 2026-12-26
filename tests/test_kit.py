@@ -483,6 +483,8 @@ class Video(unittest.TestCase):
             self.assertEqual(run(video_kit.main, "tighten", raw, "-o", d / "1.mp4")[0], 0)
             short = video_kit.look(d / "1.mp4")["seconds"]
             self.assertTrue(2.4 < short < 3.1, short)
+            picture, sound = video_kit.tracks(d / "1.mp4")
+            self.assertLess(abs(picture - sound), .2)
             code, _, err = run(video_kit.main, "vertical", d / "1.mp4", "-o", d / "2.mp4", "--fit", "blur")
             self.assertEqual(code, 0, err)
             now = video_kit.look(d / "2.mp4")

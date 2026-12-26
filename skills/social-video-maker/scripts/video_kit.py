@@ -16,6 +16,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import wave
+from fractions import Fraction
 from pathlib import Path
 
 
@@ -53,8 +55,18 @@ def look(file):
     if turn and abs(turn[0]) % 180 == 90:
         w, h = h, w
     num, den = (int(x) for x in video.get("avg_frame_rate", "0/1").split("/"))
-    return {"w": w, "h": h, "seconds": float(data["format"].get("duration", 0)), "fps": num / den if den else 0,
+    return {"w": w, "h": h, "seconds": float(data["format"].get("duration", 0)), "fps": num / den if den else 0, "rate": Fraction(num, den) if num and den else Fraction(30),
             "sound": any(s["codec_type"] == "audio" for s in data["streams"])}
+
+
+def tracks(file):
+    """Return how long the picture and the sound last, measured one by one."""
+    found = []
+    for kind in ("v:0", "a:0"):
+        out, _ = run([tool("ffprobe"), "-v", "error", "-select_streams", kind, "-show_entries", "packet=pts_time,duration_time", "-of", "csv=p=0", str(file)])
+        times = [[float(x) for x in line.split(",")[:2] if re.fullmatch(r"-?[\d.]+", x)] for line in out.split()]
+        found.append(max((sum(t) for t in times if t), default=0.0))
+    return found
 
 
 def loudness(file):
@@ -107,22 +119,43 @@ def tighten(file, out, pause, level):
         raise Problem("the whole video counts as quiet. Try --level -45")
     if len(parts) == 1 and parts[0][1] - parts[0][0] > info["seconds"] - .1:
         raise Problem("no pause longer than {} seconds was found, so nothing was changed".format(pause))
-    pick = "+".join("between(t,{:.3f},{:.3f})".format(a, b) for a, b in parts)
-    graph = "[0:v:0]select='{0}',setpts=N/FRAME_RATE/TB[v];[0:a:0]aselect='{0}',asetpts=N/SR/TB[a]".format(pick)
-    rate = "{:.3f}".format(info["fps"] or 30)
-    # A long list of cuts does not fit on a command line, so it goes into a file.
+    # The picture is cut by frame number and the sound here, at the same moments. Letting
+    # ffmpeg cut the sound fails in version 8, which leaves it whole without a word.
+    rate = info["rate"]
+    frames = [(round(a * rate), round(b * rate)) for a, b in parts]
+    frames = [(a, b) for a, b in frames if b > a]
+    pick = "+".join("between(n,{},{})".format(a, b - 1) for a, b in frames)
     with tempfile.TemporaryDirectory() as tmp:
-        script = Path(tmp) / "cuts.txt"
-        script.write_text(graph.replace("[0:v:0]", "[0:v:0]fps={},".format(rate), 1), encoding="utf-8")
+        whole, short, script = Path(tmp) / "whole.wav", Path(tmp) / "short.wav", Path(tmp) / "cuts.txt"
+        run([tool("ffmpeg"), "-hide_banner", "-y", "-i", str(file), "-map", "0:a:0", "-af", "aresample=async=1:first_pts=0",
+             "-ac", "2", "-ar", "48000", "-c:a", "pcm_s16le", str(whole)])
+        with wave.open(str(whole)) as src, wave.open(str(short), "wb") as dst:
+            dst.setparams(src.getparams())
+            for a, b in frames:
+                start, left = int(a / rate * 48000), int(b / rate * 48000) - int(a / rate * 48000)
+                src.setpos(min(start, src.getnframes()))
+                while left > 0:
+                    data = src.readframes(min(left, 48000))
+                    if not data:
+                        # The sound ended before the picture: fill with silence, so nothing shifts.
+                        dst.writeframes(bytes(4) * left)
+                        break
+                    dst.writeframes(data)
+                    left -= len(data) // 4
+        # A long list of cuts does not fit on a command line, so it goes into a file.
+        script.write_text("[0:v:0]fps={}:start_time=0,select='{}',setpts=N/FRAME_RATE/TB[v]".format(rate, pick), encoding="utf-8")
         # ffmpeg renamed this option in version 7.
         for option in ("-/filter_complex", "-filter_complex_script"):
             try:
-                make(["-i", str(file), option, str(script), "-map", "[v]", "-map", "[a]"] + SAVE, out)
+                make(["-i", str(file), "-i", str(short), option, str(script), "-map", "[v]", "-map", "1:a:0", "-r", str(rate)] + SAVE, out)
                 break
             except Problem:
                 if option == "-filter_complex_script":
                     raise
-    return info["seconds"], look(out)["seconds"], len(parts)
+    want, got = float(sum(b - a for a, b in frames) / rate), tracks(out)
+    if any(abs(x - want) > .25 for x in got):
+        raise Problem("the cut went wrong: picture {:.1f} and sound {:.1f} seconds, expected {:.1f}. Do not use {}".format(got[0], got[1], want, out))
+    return info["seconds"], look(out)["seconds"], len(frames)
 
 
 def vertical(file, out, fit, w=1080, h=1920):
@@ -133,10 +166,11 @@ def vertical(file, out, fit, w=1080, h=1920):
         graph = ("[0:v:0]split[a][b];[a]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=40:2,eq=brightness=-0.12[bg];"
                  "[b]scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos[front];[bg][front]overlay=(W-w)/2:(H-h)/2[v]")
     graph = graph.format(w=w, h=h).replace("[v]", ",setsar=1[v]") if graph.endswith("[v]") else graph
-    # Stereo first: some ffmpeg versions stop at a mono recording.
+    # The sound format is named before and after: some ffmpeg versions stop without it.
     args = ["-i", str(file), "-filter_complex", graph, "-map", "[v]"]
     if info["sound"]:
-        args += ["-map", "0:a:0", "-af", "aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000"]
+        args += ["-map", "0:a:0", "-af", "aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-1.5:LRA=11,"
+                 "aformat=sample_rates=48000:channel_layouts=stereo"]
     make(args + ["-r", "{:.3f}".format(min(info["fps"] or 30, 60))] + SAVE, out)
 
 
