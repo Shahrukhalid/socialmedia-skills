@@ -24,9 +24,11 @@ class Problem(Exception):
 
 
 def tool(name):
-    found = shutil.which(name)
+    # Homebrew keeps the full build in a folder of its own.
+    full = [Path(p) / name for p in ("/opt/homebrew/opt/ffmpeg-full/bin", "/usr/local/opt/ffmpeg-full/bin")]
+    found = next((str(p) for p in full if p.is_file()), None) or shutil.which(name)
     if not found:
-        raise Problem("ffmpeg is not installed. Mac: brew install ffmpeg. Windows: winget install ffmpeg. Linux: use the package manager.")
+        raise Problem("ffmpeg is not installed. Mac: brew install ffmpeg-full. Windows: winget install ffmpeg. Linux: use the package manager.")
     return found
 
 
@@ -34,8 +36,6 @@ def run(args, cwd=None):
     done = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd, check=False)
     text = done.stderr.decode("utf-8", "replace")
     if done.returncode:
-        if "No such filter: 'subtitles'" in text:
-            raise Problem("this ffmpeg cannot draw subtitles. Install the full build, on a Mac: brew install ffmpeg-full")
         last = [x for x in text.strip().splitlines() if x.strip()][-2:]
         raise Problem("ffmpeg stopped: " + " ".join(last))
     return done.stdout.decode("utf-8", "replace"), text
@@ -133,15 +133,20 @@ def vertical(file, out, fit, w=1080, h=1920):
         graph = ("[0:v:0]split[a][b];[a]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=40:2,eq=brightness=-0.12[bg];"
                  "[b]scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos[front];[bg][front]overlay=(W-w)/2:(H-h)/2[v]")
     graph = graph.format(w=w, h=h).replace("[v]", ",setsar=1[v]") if graph.endswith("[v]") else graph
+    # Stereo first: some ffmpeg versions stop at a mono recording.
     args = ["-i", str(file), "-filter_complex", graph, "-map", "[v]"]
     if info["sound"]:
-        args += ["-map", "0:a:0", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000"]
+        args += ["-map", "0:a:0", "-af", "aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000"]
     make(args + ["-r", "{:.3f}".format(min(info["fps"] or 30, 60))] + SAVE, out)
 
 
 def captions(file, srt, out, size, up):
     if not re.search(r"\d\d:\d\d:\d\d,\d{3} --> ", Path(srt).read_text(encoding="utf-8-sig")):
         raise Problem("{} is not a subtitle file".format(srt))
+    have, _ = run([tool("ffmpeg"), "-hide_banner", "-filters"])
+    if not re.search(r"\ssubtitles\s", have):
+        raise Problem("this ffmpeg cannot draw subtitles. Install the full build, on a Mac: brew install ffmpeg-full. "
+                      "Or upload the .srt file next to the video: YouTube, LinkedIn and Facebook accept it")
     info = look(file)
     style = "Fontname=Arial,Fontsize={},Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H00101010,BorderStyle=1,Outline=1.4,Shadow=0,Alignment=2,MarginV={},MarginL=24,MarginR=24".format(size, up)
     with tempfile.TemporaryDirectory() as tmp:
