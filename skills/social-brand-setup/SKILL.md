@@ -3,7 +3,7 @@ name: social-brand-setup
 description: Set up a brand for social media. Interviews the owner, reads their website or posts, and saves voice, facts and samples for the other social skills. Use first, or for a tone of voice.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social brand setup

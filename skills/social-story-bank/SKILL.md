@@ -3,7 +3,7 @@ name: social-story-bank
 description: Interview a person and save their real stories, numbers, mistakes and opinions, so every later post has true material. Use when posts feel generic, when someone does not know what to write about, or has never posted before.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social story bank

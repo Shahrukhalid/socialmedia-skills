@@ -3,7 +3,7 @@ name: social-post-publisher
 description: Publish an approved post for free. Bluesky, Mastodon and Telegram directly, X and Threads with the text filled in, a copy kit for all others. Only after the person has seen the final text.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social post publisher

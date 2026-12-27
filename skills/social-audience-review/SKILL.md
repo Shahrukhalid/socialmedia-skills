@@ -3,7 +3,7 @@ name: social-audience-review
 description: Look at who reacts to posts and whether they are the readers a business wants, from lists the person exported. Counts returning people and shows gaps. Use for 'who engages with me', audience fit or follower quality.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social audience review

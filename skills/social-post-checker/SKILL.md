@@ -3,7 +3,7 @@ name: social-post-checker
 description: Check a finished post before it goes out. Counts length, tags and links the way each network does, then checks facts, voice, privacy and labels. Use for 'is this ready' or character counts.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social post checker

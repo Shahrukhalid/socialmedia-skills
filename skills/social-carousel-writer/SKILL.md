@@ -3,7 +3,7 @@ name: social-carousel-writer
 description: Plan, write and make a carousel as finished PNG and PDF slides for Instagram, LinkedIn, TikTok or Facebook. Use for slide posts or turning a list into slides.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social carousel writer

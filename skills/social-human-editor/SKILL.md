@@ -3,7 +3,7 @@ name: social-human-editor
 description: Make a stiff or robotic text sound like the person who sends it, with every fact kept. Compares it with their own writing. Use for humanize, rewrite, polish or 'this sounds like a machine'.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social human editor

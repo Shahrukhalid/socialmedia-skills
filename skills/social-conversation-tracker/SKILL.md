@@ -3,7 +3,7 @@ name: social-conversation-tracker
 description: Remember open conversations under posts and in comments, say who needs an answer today, and draft the follow-up. Use for 'who is waiting for me', following up on comments or keeping leads warm politely.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social conversation tracker

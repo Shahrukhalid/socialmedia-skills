@@ -3,7 +3,7 @@ name: social-competitor-review
 description: Study what similar accounts post, from public posts the person collects, and find what nobody covers. Compares each account with its own normal. Use for competitor analysis, benchmark or 'what works in my niche'.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social competitor review

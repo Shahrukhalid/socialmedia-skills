@@ -3,7 +3,7 @@ name: social-video-maker
 description: Turn a raw phone or screen recording into a finished vertical video on this computer. Cut pauses, reframe, even the sound, burn subtitles, take a cover. Free, with ffmpeg. Use to edit a reel, short or TikTok.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social video maker

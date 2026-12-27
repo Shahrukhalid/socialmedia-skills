@@ -3,7 +3,7 @@ name: social-campaign-planner
 description: Plan a launch, sale, event or awareness campaign across social networks, from the goal to daily posts, with a stop rule. Use for a product launch, seasonal offer, event promotion or fundraiser.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social campaign planner

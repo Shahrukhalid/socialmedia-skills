@@ -3,7 +3,7 @@ name: social-second-opinion
 description: An independent, strict review of a draft before it goes out, by someone who did not write it. Gives a clear verdict, the three fixes that matter and what is already good. Use for 'be honest', 'judge this' or a second look.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social second opinion

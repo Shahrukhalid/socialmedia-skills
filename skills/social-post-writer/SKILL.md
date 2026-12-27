@@ -3,7 +3,7 @@ name: social-post-writer
 description: Write one social media post, caption, thread or announcement in the person's voice, with true facts and checked limits. LinkedIn, X, Instagram, Facebook, Threads, Pinterest, Bluesky, Mastodon, Telegram.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social post writer

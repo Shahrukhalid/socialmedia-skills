@@ -3,7 +3,7 @@ name: social-hook-lab
 description: Find a stronger first line, or take apart a post that worked and learn its structure without copying it. Use for hooks, openings, first three seconds, viral post analysis or 'why did this work'.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social hook lab

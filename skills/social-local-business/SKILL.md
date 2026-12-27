@@ -3,7 +3,7 @@ name: social-local-business
 description: Social media for a shop, clinic, restaurant, workshop or any place people visit. Posts that bring visits, Google Business Profile updates, review replies and simple weekly routines. Use for local marketing.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social local business

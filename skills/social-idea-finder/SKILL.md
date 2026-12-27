@@ -3,7 +3,7 @@ name: social-idea-finder
 description: Find things worth posting about in a business's own work, such as customer questions, finished jobs, reviews, search terms, old articles and seasons. Gives sorted ideas with their raw material. Use when someone has no ideas.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social idea finder

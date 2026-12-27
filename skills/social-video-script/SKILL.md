@@ -3,7 +3,7 @@ name: social-video-script
 description: Write a short vertical video script for TikTok, Reels or YouTube Shorts with spoken words, shots, on-screen text, caption and subtitles. Use for a reel, talking-head or storyboard.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social video script

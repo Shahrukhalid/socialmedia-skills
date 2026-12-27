@@ -3,7 +3,7 @@ name: social-content-calendar
 description: Plan a week or month of posts the person can really produce, with dates, formats, material and phone reminders. Use for a content plan or posting schedule.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social content calendar

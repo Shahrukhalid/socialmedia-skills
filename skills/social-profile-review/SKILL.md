@@ -3,7 +3,7 @@ name: social-profile-review
 description: Review and rewrite a profile, bio, headline, about text or business page on any network. Use for 'improve my bio', LinkedIn profiles or setting up a new page.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social profile review

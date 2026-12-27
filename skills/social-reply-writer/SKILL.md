@@ -3,7 +3,7 @@ name: social-reply-writer
 description: Draft replies to comments, reviews and messages, sort a busy thread, handle complaints, and comment on other people's posts. Never sends anything by itself.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social reply writer

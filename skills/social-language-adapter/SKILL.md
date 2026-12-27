@@ -3,7 +3,7 @@ name: social-language-adapter
 description: Carry a post into another language or for another country so that it reads as if written there. Handles English, Urdu, Roman Urdu, Hindi, Arabic and others, and right-to-left text. Use for translation, localization or bilingual posts.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social language adapter

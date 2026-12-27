@@ -1,6 +1,6 @@
 # Changelog
 
-## Next
+## 0.3.0
 
 Repaired after a full audit:
 

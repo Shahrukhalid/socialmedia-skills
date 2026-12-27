@@ -3,7 +3,7 @@ name: social-team-program
 description: Help a team post on their own accounts in their own voices, freely and safely. Covers invitation, simple rules, a starter kit, a weekly rhythm and fair measuring. Use for employee advocacy or team personal branding.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social team program

@@ -3,7 +3,7 @@ name: social-style-learner
 description: Learn how a person writes and keep it as short rules they approve. Reads their own posts, or compares a draft with what they really published. Use for 'learn my style', 'remember this' or 'you keep getting my tone wrong'.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social style learner

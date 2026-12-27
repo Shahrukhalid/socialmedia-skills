@@ -3,7 +3,7 @@ name: social-crisis-helper
 description: Stay calm and correct when a post goes wrong, with public anger, a false claim, a mistake, a hacked account or bad news. Gives a first-hour plan, a holding text and an answer. Use when something is going wrong online.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social crisis helper

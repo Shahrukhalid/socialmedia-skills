@@ -3,7 +3,7 @@ name: social-post-adapter
 description: Turn one article, video, newsletter, release note or post into native posts for several networks, all from the same checked facts. Use for repurposing or cross-posting.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Social post adapter
