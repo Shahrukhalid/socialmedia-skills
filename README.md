@@ -1,26 +1,42 @@
-# Social Media Skills
+<p>
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="docs/still/hero-phone.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/still/hero.svg">
+  <source media="(max-width: 600px)" srcset="docs/hero-phone.svg">
+  <img src="docs/hero.svg" alt="Social Media Skills. A red pencil strikes out an invented sentence, asks whose number it is, and writes the true story instead." width="100%">
+</picture>
+</p>
 
-**Teach the writing app you already use to do your social media properly.**
+[![Tests](https://github.com/Shahrukhalid/socialmedia-skills/actions/workflows/test.yml/badge.svg)](https://github.com/Shahrukhalid/socialmedia-skills/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/Shahrukhalid/socialmedia-skills?color=FFC629&labelColor=1B1A17)](https://github.com/Shahrukhalid/socialmedia-skills/releases/latest)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-FFC629?labelColor=1B1A17)](LICENSE)
 
-Apps that write for you know a lot, but they don't know *you*. They invent facts, sound like everybody else and guess the length. These 26 skills fix that. A skill is a short instruction book your app reads by itself, so you just ask in normal words:
+**Works with: Codex, Antigravity** and other apps that read the open `SKILL.md` format.
 
-> "Write a LinkedIn post about the shop we finished last week."
+A skill is a short instruction book that your writing app reads by itself. These 26 teach it to write posts with your facts and in your voice, to check them, and to wait for your yes. Free, with no account, no paid service and no tracking.
 
-| Without the skills | With the skills |
+[Install](#install) | [Use](#use) | [What you get](#what-you-get) | [All 26 skills](#all-26-skills) | [Publishing](#where-it-can-publish) | [Help](#help)
+
+## Install
+
+You need [Python](https://www.python.org/downloads/) 3.9 or newer. It takes three steps.
+
+**1. Download.** Get the [ZIP file](https://github.com/Shahrukhalid/socialmedia-skills/archive/refs/heads/main.zip) and unzip it.
+
+**2. Open a terminal in the unzipped folder** and run the line for your computer:
+
+| Mac or Linux | Windows |
 |---|---|
-| Sounds like an advert | Sounds like you, because it learned from your own texts |
-| Makes up numbers and stories | Uses your facts and stories, and asks when one is missing |
-| Guesses the length | Counts exactly as each network does |
-| One text pasted everywhere | A different post for each network |
-| Gives you text only | Also gives you finished slides, videos, subtitles and reminders |
+| `python3 install.py` | `py install.py` |
 
-**Free means free.** No account, no paid service, no scraping, no tracking.
+You should see `Ready, 26 skills`.
 
-![Four slides made by the kit from a short text file, one of them in Urdu](docs/example-slides.png)
+**3. Restart your app.** That's it.
 
-## Start in three steps
+<details>
+<summary><b>I prefer one command</b></summary>
 
-**1. Install.** The skills use the open `SKILL.md` format and work in every app that reads it.
+With Git:
 
 ```bash
 git clone https://github.com/Shahrukhalid/socialmedia-skills.git
@@ -28,15 +44,96 @@ cd socialmedia-skills
 python3 install.py
 ```
 
-This puts them in `~/.agents/skills`, a folder many apps share. For another folder, add `--to` and its path. With Node.js you can also use `npx skills add Shahrukhalid/socialmedia-skills`. That installer is made by others and keeps its own anonymous statistics.
+With Node.js:
 
-**2. Restart your app and open an empty folder.** Your brand notes and drafts will be saved there.
+```bash
+npx skills add Shahrukhalid/socialmedia-skills -g
+```
 
-**3. Say:** "Set up my brand for social media."
+The second installer is made by others and keeps its own anonymous statistics.
 
-## The 26 skills
+</details>
 
-**Know the brand**
+<details>
+<summary><b>Which folder does my app use?</b></summary>
+
+| App | What to run |
+|---|---|
+| Codex | `python3 install.py` |
+| Antigravity app and command line | `python3 install.py` |
+| Antigravity IDE | `python3 install.py --to ~/.gemini/config/skills` |
+| Only one project | `python3 install.py --project path/to/project` |
+| Another app | `python3 install.py --to path/to/its/skills` |
+
+Without `--to`, the skills go to `~/.agents/skills`, a folder that several apps share.
+
+</details>
+
+## Use
+
+**1. Open an empty folder in your app.** Your brand notes and drafts will be saved there.
+
+**2. Say this once:**
+
+```text
+Set up my brand for social media.
+```
+
+It asks about your business and your voice. It saves the answers for every later post.
+
+**3. Ask for what you need, in normal words.** The right skill starts by itself.
+
+<p>
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="docs/still/how-it-works-phone.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/still/how-it-works.svg">
+  <source media="(max-width: 600px)" srcset="docs/how-it-works-phone.svg">
+  <img src="docs/how-it-works.svg" alt="An example chat. You ask for a LinkedIn post about a bakery website. The skill asks what changed for the owner, writes the post with your answer, checks length, facts and voice, and waits for your yes." width="100%">
+</picture>
+</p>
+
+### What you can say
+
+| You want | Say |
+|---|---|
+| A post | "Write a LinkedIn post about the job we finished last week." |
+| Something to write about | "I have no ideas. Interview me about my work." |
+| One text for every network | "Turn this article into posts for all my networks." |
+| Slides | "Make a carousel from these five tips." |
+| A video | "Cut the pauses from this recording and add subtitles." |
+| A better text | "This sounds stiff. Make it sound like me." |
+| A plan | "Plan two posts a week for January." |
+| An answer | "Help me reply to this bad review." |
+
+To choose a skill yourself, type `$social-post-writer` in Codex or `/social-post-writer` in Antigravity.
+
+## What you get
+
+<p>
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="docs/still/one-story-phone.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/still/one-story.svg">
+  <source media="(max-width: 600px)" srcset="docs/one-story-phone.svg">
+  <img src="docs/one-story.svg" alt="One true story becomes four different posts: a LinkedIn post, a thread for X and Threads, slides for Instagram, and a vertical video with subtitles." width="100%">
+</picture>
+</p>
+
+| Without the skills | With the skills |
+|---|---|
+| Sounds like an advert | Sounds like you, because it learned from your own texts |
+| Makes up numbers and stories | Uses your facts, and asks when one is missing |
+| Guesses the length | Counts as each network does |
+| One text pasted everywhere | A different post for each network |
+| Text only | Also finished slides, videos, subtitles and reminders |
+
+These slides came out of the kit, made from [a short text file](examples/slides.md):
+
+![Four finished slides, one of them in Urdu and written from right to left](docs/example-slides.png)
+
+## All 26 skills
+
+<details open>
+<summary><b>Know the brand</b> (3)</summary>
 
 | Skill | What it does |
 |---|---|
@@ -44,7 +141,10 @@ This puts them in `~/.agents/skills`, a folder many apps share. For another fold
 | `social-story-bank` | Interviews you and keeps your true stories and numbers |
 | `social-style-learner` | Turns your corrections into rules, only after your yes |
 
-**Plan**
+</details>
+
+<details>
+<summary><b>Plan</b> (4)</summary>
 
 | Skill | What it does |
 |---|---|
@@ -53,7 +153,10 @@ This puts them in `~/.agents/skills`, a folder many apps share. For another fold
 | `social-campaign-planner` | Launches, sales and events from start to end |
 | `social-competitor-review` | Shows what nobody in your field covers |
 
-**Create**
+</details>
+
+<details>
+<summary><b>Create</b> (8)</summary>
 
 | Skill | What it does |
 |---|---|
@@ -66,7 +169,10 @@ This puts them in `~/.agents/skills`, a folder many apps share. For another fold
 | `social-language-adapter` | Other languages, including Urdu, Roman Urdu and Arabic |
 | `social-local-business` | Posts, reviews and Google updates for shops and clinics |
 
-**Improve and check**
+</details>
+
+<details>
+<summary><b>Improve and check</b> (3)</summary>
 
 | Skill | What it does |
 |---|---|
@@ -74,7 +180,10 @@ This puts them in `~/.agents/skills`, a folder many apps share. For another fold
 | `social-second-opinion` | A strict review by a judge who did not write it |
 | `social-post-checker` | The last look: length, facts, labels, privacy |
 
-**Publish and answer**
+</details>
+
+<details>
+<summary><b>Publish and answer</b> (4)</summary>
 
 | Skill | What it does |
 |---|---|
@@ -83,7 +192,10 @@ This puts them in `~/.agents/skills`, a folder many apps share. For another fold
 | `social-conversation-tracker` | Remembers who still waits for an answer |
 | `social-crisis-helper` | What to do in the first hour when something goes wrong |
 
-**Learn and grow**
+</details>
+
+<details>
+<summary><b>Learn and grow</b> (4)</summary>
 
 | Skill | What it does |
 |---|---|
@@ -92,19 +204,27 @@ This puts them in `~/.agents/skills`, a folder many apps share. For another fold
 | `social-profile-review` | A clear bio and business page |
 | `social-team-program` | Helps a team post in their own voices |
 
-Each skill is complete on its own. Install one or all of them.
+</details>
 
 ## Where it can publish
 
+Nothing goes out before you have seen the final text and said yes.
+
 | Network | How |
 |---|---|
-| Bluesky, Mastodon, Telegram | directly, through their own free interface |
-| X, Threads | opens the network with your text filled in, you press the button |
-| LinkedIn, Instagram, Facebook, TikTok, YouTube, Pinterest, Google Business | a kit ready to copy: text, pictures, alt text, order of clicks |
+| Bluesky, Mastodon, Telegram | Directly, through their own free interface |
+| X, Threads | Opens the network with your text filled in, and you press the button |
+| LinkedIn, Instagram, Facebook, TikTok, YouTube, Pinterest, Google Business | A kit ready to copy: text, pictures, alt text, order of clicks |
 
-Why not all of them directly? X charges for each post sent through its interface. TikTok does not accept tools made only for your own accounts. The others want an app that you register with them, often with a review. Paid services do that for a fee. This kit stays free and tells you so.
+<details>
+<summary><b>Why not all of them directly?</b></summary>
 
-## What makes it careful
+X charges for each post sent through its interface. TikTok does not accept tools made only for your own accounts. The others want an app that you register with them, often with a review. Paid services do that for a fee. This kit stays free and tells you so.
+
+</details>
+
+<details>
+<summary><b>What makes it careful</b></summary>
 
 - **Your yes is tied to the exact text.** The preview gives a code. Change one letter, the picture, the account or the time, and the code stops working.
 - **Never twice.** If the connection breaks while sending, the kit says that the post may be public, and does not send it again.
@@ -112,9 +232,44 @@ Why not all of them directly? X charges for each post sent through its interface
 - **Limits with a source.** Every number in [`shared/platforms.json`](shared/platforms.json) names its page, the date it was checked, and whether that page is official.
 - **No magic promises.** Nobody can promise reach, or that a text passes a detector. The style tool only shows where a draft differs from your own writing.
 
-## The tools by themselves
+</details>
 
-They run without an app too, with Python 3.9 or newer. On Windows, write `py` instead of `python3`.
+## Help
+
+<details>
+<summary><b>My app does not see the skills</b></summary>
+
+Restart it first. In Codex, type `/skills` to see the list. If you use the Antigravity IDE, run `python3 install.py --to ~/.gemini/config/skills`.
+
+</details>
+
+<details>
+<summary><b>The terminal says that Python was not found</b></summary>
+
+Install it from [python.org](https://www.python.org/downloads/), close the terminal and open it again. On Windows, write `py` instead of `python3`.
+
+</details>
+
+<details>
+<summary><b>Do I need anything for slides and videos?</b></summary>
+
+PNG and PDF slides need Chrome, Edge, Brave or Chromium. Videos need [ffmpeg](https://ffmpeg.org), which is free. Without Python, the skills still write, plan and review.
+
+</details>
+
+<details>
+<summary><b>How do I update or remove them?</b></summary>
+
+Download the new version, open a terminal in its folder and run `python3 install.py --update`. To take the skills out again, run `python3 install.py --remove`. If you installed with `--to`, add the same `--to` again.
+
+Everything about you is saved in a `social/` folder in your own project, never inside the skills, so an update cannot delete it. If that project is public, add `social/` to its `.gitignore`.
+
+</details>
+
+<details>
+<summary><b>Can I use the tools without an app?</b></summary>
+
+Yes, from a terminal:
 
 ```bash
 python3 shared/check_post.py linkedin x bluesky post.txt     # length, tags, links
@@ -125,20 +280,14 @@ python3 skills/social-carousel-writer/scripts/make_slides.py examples/slides.md 
 python3 skills/social-video-maker/scripts/video_kit.py tighten raw.mp4 -o short.mp4
 ```
 
-PNG and PDF slides need Chrome, Edge, Brave or Chromium. Videos need [ffmpeg](https://ffmpeg.org), which is free. Without Python, the skills still write, plan and review.
+</details>
 
-## Your files
-
-Everything about you is saved in a `social/` folder in your own project, never inside the skills, so an update cannot delete it. If that project is public, add `social/` to its `.gitignore`.
-
-Update later with `git pull` and `python3 install.py --update`.
-
-## Good to know
+**Good to know**
 
 - Direct publishing and reading of public posts are tested against stand-ins, not yet with every live network. Start with a test account.
 - The list of stock phrases is in English. Everything else works in any language.
 - Read every text before it goes out. The words still come from your app.
-- Platforms change their limits. If you find a wrong one, [open an issue](https://github.com/Shahrukhalid/socialmedia-skills/issues) with a link to the page that shows it.
+- Networks change their limits. If you find a wrong one, [open an issue](https://github.com/Shahrukhalid/socialmedia-skills/issues) with a link to the page that shows it.
 - Want an app that schedules and publishes for you? See [STARK AI](https://github.com/Shahrukhalid/stark-ai), free and self-hosted.
 
 MIT licence. Made by [Shahrukh Khalid](https://github.com/Shahrukhalid).

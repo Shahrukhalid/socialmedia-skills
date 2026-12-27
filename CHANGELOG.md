@@ -1,5 +1,9 @@
 # Changelog
 
+## Next
+
+- New README: install in three steps, what to say, help, and pictures that show how it works. They stand still when your computer asks for less motion.
+
 ## 0.2.0
 
 Fifteen new skills, 26 in all:
