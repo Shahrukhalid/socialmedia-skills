@@ -11,63 +11,75 @@
 [![Release](https://img.shields.io/github/v/release/Shahrukhalid/socialmedia-skills?color=FFC629&labelColor=1B1A17)](https://github.com/Shahrukhalid/socialmedia-skills/releases/latest)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-FFC629?labelColor=1B1A17)](LICENSE)
 
+**26 free social media skills for Codex, Claude and Antigravity. Write in your own voice, make slides and videos, check every fact and limit, and publish only after your yes.**
+
 **Works with: Codex, Antigravity, Claude** and other apps that read the open `SKILL.md` format.
 
-A skill is a short instruction book that your writing app reads by itself. These 26 teach it to write posts with your facts and in your voice, to check them, and to wait for your yes. Free, with no account, no paid service and no tracking.
+A skill is a short instruction book that your app reads by itself. You ask in normal words, and the right one starts. No account, no paid service, no tracking.
 
-[Install](#install) | [Use](#use) | [What you get](#what-you-get) | [All 26 skills](#all-26-skills) | [Publishing](#where-it-can-publish) | [Help](#help)
+[Install](#install) | [Use](#use) | [All 26 skills](#all-26-skills) | [What you get](#what-you-get) | [Publishing](#where-it-can-publish) | [Help](#help)
 
 ## Install
 
-You need [Python](https://www.python.org/downloads/) 3.9 or newer. It takes three steps.
+Choose your app. Each way installs all 26 skills for all your projects. Use only one way per app, or every skill shows up twice.
 
-**1. Download.** Get the [ZIP file](https://github.com/Shahrukhalid/socialmedia-skills/archive/refs/heads/main.zip) and unzip it.
+### Codex
 
-**2. Open a terminal in the unzipped folder** and run the line for your app. On Windows, write `py` instead of `python3`.
-
-| Your app | Run this |
-|---|---|
-| Codex, Antigravity | `python3 install.py` |
-| Claude Code | `python3 install.py --to ~/.claude/skills` |
-
-You should see `Ready, 26 skills`.
-
-**3. Restart your app.** That's it.
-
-<details>
-<summary><b>I prefer one command</b></summary>
-
-With Git:
+In a terminal:
 
 ```bash
-git clone https://github.com/Shahrukhalid/socialmedia-skills.git
-cd socialmedia-skills
-python3 install.py
+codex plugin marketplace add Shahrukhalid/socialmedia-skills
+codex plugin add socialmedia-skills@socialmedia-skills
 ```
 
-With Node.js:
+### Claude
+
+In Claude Code, one line after the other:
+
+```text
+/plugin marketplace add Shahrukhalid/socialmedia-skills
+/plugin install socialmedia-skills@socialmedia-skills
+```
+
+On claude.ai, open [Customize, Plugins](https://claude.ai/customize/plugins) and add the repository `Shahrukhalid/socialmedia-skills`.
+
+### Antigravity
+
+In a terminal, with [Node.js](https://nodejs.org) installed:
 
 ```bash
-npx skills add Shahrukhalid/socialmedia-skills -g
+npx skills add Shahrukhalid/socialmedia-skills -g -a antigravity -s '*' -y
 ```
 
-The second installer is made by others and keeps its own anonymous statistics.
+This works for the app, the IDE and the command line. The installer is made by others and keeps its own anonymous statistics.
 
-</details>
+### No terminal? Let your app do it
+
+Paste this into a new chat in any of the three:
+
+```text
+Install the skills from https://github.com/Shahrukhalid/socialmedia-skills for all my projects.
+Download the repository, tell me in two sentences what install.py does, and then run it
+so that the skills land in the folder this app reads.
+```
+
+**Then restart your app.** To check, ask: "Which social skills do you have?"
 
 <details>
-<summary><b>Which folder does my app use?</b></summary>
+<summary><b>By hand, with only Python</b></summary>
 
-| App | What to run |
-|---|---|
-| Codex | `python3 install.py` |
-| Antigravity app and command line | `python3 install.py` |
-| Claude Code | `python3 install.py --to ~/.claude/skills` |
-| Antigravity IDE | `python3 install.py --to ~/.gemini/config/skills` |
-| Only one project | `python3 install.py --project path/to/project` |
-| Another app | `python3 install.py --to path/to/its/skills` |
+1. Get the [ZIP file](https://github.com/Shahrukhalid/socialmedia-skills/archive/refs/heads/main.zip) and unzip it.
+2. Open a terminal in that folder and run the line for your app. You need [Python](https://www.python.org/downloads/) 3.9 or newer. On Windows, write `py` instead of `python3`.
 
-Without `--to`, the skills go to `~/.agents/skills`, a folder that several apps share.
+   | Your app | Run this |
+   |---|---|
+   | Codex | `python3 install.py` |
+   | Claude Code | `python3 install.py --to ~/.claude/skills` |
+   | Antigravity | `python3 install.py --to ~/.gemini/config/skills` |
+   | Only one project | `python3 install.py --project path/to/project` |
+   | Another app | `python3 install.py --to path/to/its/skills` |
+
+3. You should see `Ready, 26 skills`. Restart your app.
 
 </details>
 
@@ -94,20 +106,69 @@ It asks about your business and your voice. It saves the answers for every later
 </picture>
 </p>
 
-### What you can say
+To choose a skill yourself, type `$` in Codex or `/` in Claude Code and Antigravity, then `social`, and pick one from the list.
 
-| You want | Say |
-|---|---|
-| A post | "Write a LinkedIn post about the job we finished last week." |
-| Something to write about | "I have no ideas. Interview me about my work." |
-| One text for every network | "Turn this article into posts for all my networks." |
-| Slides | "Make a carousel from these five tips." |
-| A video | "Cut the pauses from this recording and add subtitles." |
-| A better text | "This sounds stiff. Make it sound like me." |
-| A plan | "Plan two posts a week for January." |
-| An answer | "Help me reply to this bad review." |
+## All 26 skills
 
-To choose a skill yourself, type `$social-post-writer` in Codex or `/social-post-writer` in Antigravity and Claude Code.
+### Know the brand
+
+Start here. Ten minutes now make every later post better.
+
+| Skill | What it does | Say, for example |
+|---|---|---|
+| `social-brand-setup` | Asks who you are, whom you talk to and what you may claim. Saves it on one page that all other skills read. | "Set up my brand for social media." |
+| `social-story-bank` | Interviews you, one question at a time, and keeps your true stories and numbers for later posts. | "Interview me about my work." |
+| `social-style-learner` | Compares a draft with what you really published and turns your corrections into rules, only after your yes. | "Learn my style from these posts." |
+
+### Plan
+
+| Skill | What it does | Say, for example |
+|---|---|---|
+| `social-idea-finder` | Finds ideas in your customers' questions, finished jobs and old articles, not in a generic list. | "I have no ideas what to post." |
+| `social-content-calendar` | Makes a plan that fits your hours, with reminders for your phone. | "Plan two posts a week for January." |
+| `social-campaign-planner` | Plans a launch, a sale or an event from the goal to each day, with a rule for when to stop. | "Plan the launch of our new menu." |
+| `social-competitor-review` | Compares similar accounts with their own normal and shows what nobody covers. | "What do these three accounts miss?" |
+
+### Create
+
+| Skill | What it does | Say, for example |
+|---|---|---|
+| `social-post-writer` | Writes one post for one network, with three openings to choose from and your facts only. | "Write a LinkedIn post about last week's job." |
+| `social-post-adapter` | Turns one article or video into a different post for each network. | "Turn this article into posts for all my networks." |
+| `social-hook-lab` | Finds a stronger first line, or explains why a post worked. | "Give me a better first line." |
+| `social-carousel-writer` | Writes slides and makes them as finished PNG pictures and a PDF, also from right to left. | "Make a carousel from these five tips." |
+| `social-video-script` | Writes what to say, what to show and what to put on the screen, with a subtitle file. | "Write a 30-second reel script." |
+| `social-video-maker` | Cuts the pauses, makes the video vertical, evens the sound and burns in subtitles, on your computer. | "Cut the pauses from this recording." |
+| `social-language-adapter` | Rewrites a post for another language or country. Knows Urdu, Roman Urdu, Hindi, Arabic and others. | "Write this in Roman Urdu for Karachi." |
+| `social-local-business` | Posts, review answers and Google updates for shops, clinics and restaurants, in thirty minutes a week. | "What should my shop post this week?" |
+
+### Improve and check
+
+| Skill | What it does | Say, for example |
+|---|---|---|
+| `social-human-editor` | Makes stiff text sound like you, and lists every fact that changed on the way. | "This sounds stiff. Make it sound like me." |
+| `social-second-opinion` | A strict review by a judge who did not write the text: ready, fix first, or do not post. | "Be honest. Is this post good?" |
+| `social-post-checker` | The last look: length as each network counts it, facts, labels, private data. | "Check this post before I publish it." |
+
+### Publish and answer
+
+| Skill | What it does | Say, for example |
+|---|---|---|
+| `social-post-publisher` | Publishes after your yes where that is free, and prepares a copy kit for the rest. | "Publish this on Bluesky." |
+| `social-reply-writer` | Sorts comments, reviews and messages and drafts an answer to each. Sends nothing itself. | "Help me answer this bad review." |
+| `social-conversation-tracker` | Remembers who still waits for an answer and when to write again. | "Who is waiting for me?" |
+| `social-crisis-helper` | Gives calm first steps when a post goes wrong, a claim is false or an account is hacked. | "People are angry about our post. Help." |
+
+### Learn and grow
+
+| Skill | What it does | Say, for example |
+|---|---|---|
+| `social-results-review` | Reads your exported numbers and says what to repeat, change or stop. | "What worked last month?" |
+| `social-audience-review` | Shows whether the people who react are the ones you want to reach. | "Do I reach shop owners?" |
+| `social-profile-review` | Reviews your bio, headline and business page, and rewrites them. | "Improve my LinkedIn headline." |
+| `social-team-program` | Helps a team post on their own accounts, freely and in their own words. | "How can my team post too?" |
+
+Each skill is complete on its own. Install one or all of them.
 
 ## What you get
 
@@ -132,82 +193,6 @@ These slides came out of the kit, made from [a short text file](examples/slides.
 
 ![Four finished slides, one of them in Urdu and written from right to left](docs/example-slides.png)
 
-## All 26 skills
-
-<details open>
-<summary><b>Know the brand</b> (3)</summary>
-
-| Skill | What it does |
-|---|---|
-| `social-brand-setup` | Learns who you are, how you sound and what you may claim |
-| `social-story-bank` | Interviews you and keeps your true stories and numbers |
-| `social-style-learner` | Turns your corrections into rules, only after your yes |
-
-</details>
-
-<details>
-<summary><b>Plan</b> (4)</summary>
-
-| Skill | What it does |
-|---|---|
-| `social-idea-finder` | Finds ideas in your own work, not in a generic list |
-| `social-content-calendar` | A plan you can keep, with reminders for your phone |
-| `social-campaign-planner` | Launches, sales and events from start to end |
-| `social-competitor-review` | Shows what nobody in your field covers |
-
-</details>
-
-<details>
-<summary><b>Create</b> (8)</summary>
-
-| Skill | What it does |
-|---|---|
-| `social-post-writer` | One post for one network |
-| `social-post-adapter` | One article or video becomes posts for all networks |
-| `social-hook-lab` | Better first lines, and why a post worked |
-| `social-carousel-writer` | Finished slides as PNG and PDF |
-| `social-video-script` | Reels, Shorts and TikTok scripts with subtitles |
-| `social-video-maker` | Cuts pauses, makes the video vertical, burns in subtitles |
-| `social-language-adapter` | Other languages, including Urdu, Roman Urdu and Arabic |
-| `social-local-business` | Posts, reviews and Google updates for shops and clinics |
-
-</details>
-
-<details>
-<summary><b>Improve and check</b> (3)</summary>
-
-| Skill | What it does |
-|---|---|
-| `social-human-editor` | Makes stiff text sound like you, and compares the facts before and after |
-| `social-second-opinion` | A strict review by a judge who did not write it |
-| `social-post-checker` | The last look: length, facts, labels, privacy |
-
-</details>
-
-<details>
-<summary><b>Publish and answer</b> (4)</summary>
-
-| Skill | What it does |
-|---|---|
-| `social-post-publisher` | Publishes after your yes, or prepares a copy kit |
-| `social-reply-writer` | Replies to comments, reviews and messages |
-| `social-conversation-tracker` | Remembers who still waits for an answer |
-| `social-crisis-helper` | What to do in the first hour when something goes wrong |
-
-</details>
-
-<details>
-<summary><b>Learn and grow</b> (4)</summary>
-
-| Skill | What it does |
-|---|---|
-| `social-results-review` | What to repeat, change or stop, from your own numbers |
-| `social-audience-review` | Whether the right people react |
-| `social-profile-review` | A clear bio and business page |
-| `social-team-program` | Helps a team post in their own voices |
-
-</details>
-
 ## Where it can publish
 
 Nothing goes out before you have seen the final text and said yes.
@@ -230,8 +215,8 @@ X charges for each post sent through its interface. TikTok does not accept tools
 
 - **Your yes is tied to the exact text.** The preview gives a code. Change one letter, the picture, the account or the time, and the code stops working.
 - **Never twice.** If the connection breaks while sending, the kit says that the post may be public, and does not send it again.
-- **Facts are compared.** After an edit, a tool lists every number, name, link and "not" that disappeared or appeared.
-- **Limits with a source.** Every number in [`shared/platforms.json`](shared/platforms.json) names its page, the date it was checked, and whether that page is official.
+- **Facts are compared.** After an edit, a tool lists every number, currency, unit, name, link and "not" that disappeared or appeared.
+- **Limits with a source.** Every limit in [`shared/platforms.json`](shared/platforms.json) names its page, the date it was checked, and whether that page is official.
 - **No magic promises.** Nobody can promise reach, or that a text passes a detector. The style tool only shows where a draft differs from your own writing.
 
 </details>
@@ -241,7 +226,7 @@ X charges for each post sent through its interface. TikTok does not accept tools
 <details>
 <summary><b>My app does not see the skills</b></summary>
 
-Restart it first. In Codex, type `/skills` to see the list. Claude Code and the Antigravity IDE have their own folders: open "Which folder does my app use?" [above](#install).
+Restart it first. In Codex, type `/skills` to see the list. In Claude Code, type `/plugin` and look at the installed ones. If you installed by hand, check that you used the line for your app: each one reads its own folder.
 
 </details>
 
@@ -262,7 +247,14 @@ PNG and PDF slides need Chrome, Edge, Brave or Chromium. Videos need [ffmpeg](ht
 <details>
 <summary><b>How do I update or remove them?</b></summary>
 
-Download the new version, open a terminal in its folder and run `python3 install.py --update`. To take the skills out again, run `python3 install.py --remove`. If you installed with `--to`, add the same `--to` again.
+| | Update | Remove |
+|---|---|---|
+| Codex | `codex plugin marketplace upgrade socialmedia-skills` | `codex plugin remove socialmedia-skills@socialmedia-skills` |
+| Claude Code | `/plugin marketplace update socialmedia-skills` | `/plugin uninstall socialmedia-skills@socialmedia-skills` |
+| Antigravity | `npx skills update -g` | `npx skills remove -g`, then choose |
+| By hand | download again, then `python3 install.py --update` | `python3 install.py --remove` |
+
+If you installed by hand with `--to`, add the same `--to` again.
 
 Everything about you is saved in a `social/` folder in your own project, never inside the skills, so an update cannot delete it. If that project is public, add `social/` to its `.gitignore`.
 
@@ -287,7 +279,7 @@ python3 skills/social-video-maker/scripts/video_kit.py tighten raw.mp4 -o short.
 **Good to know**
 
 - Direct publishing and reading of public posts are tested against stand-ins, not yet with every live network. Start with a test account.
-- The list of stock phrases is in English. Everything else works in any language.
+- The list of stock phrases is in English. Counting, slides and subtitles work in any language. The fact check knows numbers, links and accounts everywhere, and "not" in English, Urdu, Hindi and Arabic.
 - Read every text before it goes out. The words still come from your app.
 - Networks change their limits. If you find a wrong one, [open an issue](https://github.com/Shahrukhalid/socialmedia-skills/issues) with a link to the page that shows it.
 - Want an app that schedules and publishes for you? See [STARK AI](https://github.com/Shahrukhalid/stark-ai), free and self-hosted.

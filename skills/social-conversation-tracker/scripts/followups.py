@@ -3,7 +3,8 @@
 
     python3 followups.py add --who "Sara K" --where https://... --about "asked for a price" --next 2027-01-08
     python3 followups.py due
-    python3 followups.py answered 3
+    python3 followups.py answered 3     they wrote, and you replied
+    python3 followups.py nudged 3       still silence, and you wrote once more
     python3 followups.py close 3
 
 The list is social/conversations.csv, which opens in any spreadsheet. One reminder
@@ -15,14 +16,22 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from read_table import dates, read_table  # noqa: E402
+
 FIELDS = ["id", "who", "where", "about", "last", "next", "tries", "state"]
 
 
 def load(path):
     if not path.exists():
         return []
-    with path.open(encoding="utf-8-sig", newline="") as f:
-        return [dict({k: "" for k in FIELDS}, **r) for r in csv.DictReader(f)]
+    rows = [{k: (r.get(k) or "").strip() for k in FIELDS} for r in read_table(path, FIELDS)[1]]
+    # A spreadsheet often rewrites the dates when it saves the file.
+    for k in ("last", "next"):
+        for r, d in zip(rows, dates(r[k] for r in rows)[0]):
+            if d:
+                r[k] = d.date().isoformat()
+    return rows
 
 
 def save(path, rows):
@@ -46,6 +55,10 @@ def main(argv=None, today=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     today = today or date.today()
+    kit = Path(__file__).resolve().parent.parent
+    if kit in (Path.cwd().resolve(), *Path.cwd().resolve().parents):
+        print("Run this from the project folder, not from inside the skill: an update of the skill would delete the list.", file=sys.stderr)
+        return 2
     ap = argparse.ArgumentParser(description="Say which talks need an answer.")
     ap.add_argument("--file", type=Path, default=Path("social/conversations.csv"))
     sub = ap.add_subparsers(dest="do", required=True)
@@ -55,7 +68,7 @@ def main(argv=None, today=None):
     p.add_argument("--about", required=True)
     p.add_argument("--next", help="when to look again, default in 2 days")
     sub.add_parser("due")
-    for n in ("answered", "close"):
+    for n in ("answered", "nudged", "close"):
         sub.add_parser(n).add_argument("id")
     a = ap.parse_args(argv)
     try:
@@ -70,6 +83,11 @@ def main(argv=None, today=None):
             print("Added {}: look again on {}".format(number, when))
         elif a.do == "due":
             waiting = sorted((r for r in rows if r["state"] == "open"), key=lambda r: r["next"])
+            for r in waiting:
+                try:
+                    day(r["next"])
+                except ValueError as e:
+                    raise ValueError("talk {}: {}".format(r["id"], e)) from None
             now = [r for r in waiting if day(r["next"]) <= today]
             for r in now:
                 print("{:>3}  {}  {}\n     {}\n     {}".format(
@@ -81,13 +99,13 @@ def main(argv=None, today=None):
                 raise ValueError("there is no talk number " + a.id)
             if row["state"] != "open":
                 raise ValueError("talk {} is already closed".format(a.id))
-            tries = int(row["tries"] or 0) + 1
-            row["last"] = today.isoformat()
+            # An answer starts the count again: only silence closes a talk.
+            tries = {"answered": 0, "nudged": int(row["tries"] or 0) + 1}.get(a.do, int(row["tries"] or 0))
+            row.update(last=today.isoformat(), tries=str(tries))
             if a.do == "close" or tries >= 2:
                 row["state"] = "closed"
             else:
                 row["next"] = (today + timedelta(days=5)).isoformat()
-            row["tries"] = str(tries if a.do == "answered" else row["tries"])
             save(a.file, rows)
             print("Talk {} is {}".format(a.id, "closed" if row["state"] == "closed" else "open, look again on " + row["next"]))
         return 0

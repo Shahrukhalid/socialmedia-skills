@@ -34,6 +34,11 @@ These rules apply to every skill in this kit. When two of them pull apart, the h
 - A limit is a ceiling, not a target. Stop when the point is made.
 - Do not paste one text everywhere. Each platform gets its own opening, its own length and its own ask.
 
+## Running the scripts
+- `scripts/...` in a skill means the folder of that skill. Call the script by its full path, and stay in the person's project folder, so that `social/` is found there and nothing is saved inside the skill.
+- On Windows, write `py` instead of `python3`.
+- If a script stops, read its message to the person. Do not go on as if it had worked.
+
 ## The working folder
 Everything the person owns lives in a `social/` folder in their project, never inside the skill:
 

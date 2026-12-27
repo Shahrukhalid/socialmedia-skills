@@ -16,16 +16,17 @@ OPENINGS = ["openings.md"]
 CHECK = ["check_post.py", "platforms.json"]
 STYLE = ["style_check.py", "plain-words.json"]
 READ = ["read_public.py"]
-RESULTS = ["review_results.py"]
+TABLE = ["read_table.py"]
+RESULTS = ["review_results.py"] + TABLE
 SUBTITLES = ["make_subtitles.py"]
 NEEDS = {
-    "social-audience-review": RULES + READ,
+    "social-audience-review": RULES + READ + TABLE,
     "social-brand-setup": RULES + STYLE,
     "social-campaign-planner": RULES,
     "social-carousel-writer": RULES + NOTES + OPENINGS + CHECK,
     "social-competitor-review": RULES + READ + RESULTS,
     "social-content-calendar": RULES,
-    "social-conversation-tracker": RULES + READ,
+    "social-conversation-tracker": RULES + READ + TABLE,
     "social-crisis-helper": RULES,
     "social-hook-lab": RULES + OPENINGS + READ,
     "social-human-editor": RULES + HUMAN + STYLE,

@@ -29,7 +29,7 @@ Input: a text that is right but sounds wrong. Output: the same facts, in this pe
    python3 scripts/style_check.py facts before.txt after.txt
    ```
 
-   Explain every line it prints, or restore the fact. Watch the word "not" most of all. The tool sees numbers, names, links, quotes and "not". Read both texts once for the rest.
+   Explain every line it prints, or restore the fact. Watch the word "not" most of all. The tool sees numbers with their currency and unit, names, links, quotes and "not". "Maybe a name" is the first word of a sentence: look whether it is one. Read both texts once for the rest.
 7. **Measure again.** Fewer remarks is good, zero is not the goal. A remark about something the person really does can stay.
 
 ## Hand over

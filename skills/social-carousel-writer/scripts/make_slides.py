@@ -96,6 +96,8 @@ def slide(text, i, total, brand, base):
             body.append(picture(pic.group(2), pic.group(1), base))
         elif line.startswith("> "):
             notes.append('<p class="n">{}</p>'.format(safe[len("&gt; "):]))
+        elif re.match(r"#+ ", line):
+            body.append("<p><b>{}</b></p>".format(re.sub(r"^#+ ", "", safe)))
         else:
             body.append("<p>{}</p>".format(safe))
     close()
@@ -163,8 +165,12 @@ def main(argv=None):
         print("The text colour is too close to the background to read. Contrast is {:.1f}, 4.5 is needed.".format(contrast(a.background, a.ink)), file=sys.stderr)
         return 2
     src = Path(a.file)
+    if Path(a.out).resolve() == src.resolve():
+        print("Choose another name for the result: this would replace your slide text.", file=sys.stderr)
+        return 2
     try:
-        text = src.read_text(encoding="utf-8-sig")
+        raw = src.read_bytes()
+        text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
         base = src.resolve().parent
         whole, n = page(text, a.brand, a.size, a.background, a.ink, a.accent, base)
         out = Path(a.out).resolve()
@@ -199,6 +205,9 @@ def main(argv=None):
                             png.unlink()
                         shoot(program, ["--window-size={},{}".format(w, h), "--force-device-scale-factor=1", "--screenshot=" + str(png), single.as_uri()], png)
                 print("Saved {} pictures in {}".format(len(sections), a.png))
+                old = [p.name for p in sorted(folder.glob("slide-*.png")) if (re.findall(r"^slide-(\d+)\.png$", p.name) or ["0"])[0] > "{:02d}".format(len(sections))]
+                if old:
+                    print("Left from an earlier version, do not post: " + ", ".join(old))
     except (OSError, UnicodeDecodeError, ValueError, RuntimeError, subprocess.TimeoutExpired) as e:
         print("Not made: {}".format(e), file=sys.stderr)
         return 1

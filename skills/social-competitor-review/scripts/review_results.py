@@ -5,37 +5,18 @@
     python3 review_results.py export.csv --metric clicks --by weekday
 """
 import argparse
-import csv
-import io
 import re
 import statistics
 import sys
-from datetime import datetime
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from read_table import dates, numbers, read_table  # noqa: E402
 
 METRICS = ["views", "impressions", "reach", "plays", "engagements", "interactions", "likes", "clicks"]
 LABELS = ["text", "caption", "title", "post", "description", "message", "permalink", "url", "link"]
 DATES = ["date", "published", "publish time", "created", "posted", "time"]
 ENOUGH = 5
-
-
-def number(value):
-    """Read 1,234 / 1.234 / 12.5 / 3.4K / 5% as a number, or None."""
-    s = (value or "").strip().replace("\u00a0", "").replace(" ", "")
-    m = re.fullmatch(r"([+-]?[\d.,]+)([kKmM%]?)", s)
-    if not m or not re.search(r"\d", m.group(1)):
-        return None
-    n, unit = m.groups()
-    if re.fullmatch(r"[+-]?\d{1,3}(,\d{3})+(\.\d+)?", n):
-        n = n.replace(",", "")
-    elif re.fullmatch(r"[+-]?\d{1,3}(\.\d{3})+(,\d+)?", n) and not unit:
-        n = n.replace(".", "").replace(",", ".")
-    else:
-        n = n.replace(",", ".")
-    try:
-        return float(n) * {"k": 1e3, "m": 1e6}.get(unit.lower(), 1)
-    except ValueError:
-        return None
 
 
 def find(headers, wanted):
@@ -47,16 +28,6 @@ def find(headers, wanted):
         for k, h in low.items():
             if re.search(r"\b" + re.escape(w) + r"\b", k):
                 return h
-    return None
-
-
-def weekday(value):
-    v = (value or "").strip()
-    for size, form in ((10, "%Y-%m-%d"), (10, "%Y/%m/%d")):
-        try:
-            return datetime.strptime(v[:size], form).strftime("%A")
-        except ValueError:
-            pass
     return None
 
 
@@ -74,16 +45,10 @@ def main(argv=None):
     ap.add_argument("--by", help="column to group by, or: weekday")
     a = ap.parse_args(argv)
     try:
-        text = Path(a.file).read_bytes().decode("utf-8-sig")
-    except (OSError, UnicodeDecodeError) as e:
+        headers, rows = read_table(a.file, METRICS + LABELS + DATES)
+    except (OSError, ValueError) as e:
         print("Cannot read the file: {}".format(e), file=sys.stderr)
         return 2
-    try:
-        dialect = csv.Sniffer().sniff(text[:5000], delimiters=",;\t")
-    except csv.Error:
-        dialect = csv.excel
-    rows = list(csv.DictReader(io.StringIO(text), dialect=dialect))
-    headers = list(rows[0]) if rows else []
     if not rows:
         print("The file has no rows.", file=sys.stderr)
         return 2
@@ -92,7 +57,7 @@ def main(argv=None):
         print("No column to compare. Name one with --metric. Columns: " + ", ".join(h for h in headers if h), file=sys.stderr)
         return 2
     label, date = find(headers, LABELS), find(headers, DATES)
-    data = [(r, number(r.get(metric))) for r in rows]
+    data = list(zip(rows, numbers(r.get(metric) for r in rows)))
     good = [(r, n) for r, n in data if n is not None]
     if not good:
         print("Column {} holds no numbers.".format(metric), file=sys.stderr)
@@ -125,8 +90,14 @@ def main(argv=None):
             print("No column for --by {}. Columns: {}".format(a.by, ", ".join(h for h in headers if h)), file=sys.stderr)
             return 2
         groups = {}
-        for r, n in good:
-            groups.setdefault((weekday(r.get(col)) if day else (r.get(col) or "").strip()) or "unknown", []).append(n)
+        names = [(r.get(col) or "").strip() for r, _ in good]
+        if day:
+            read, sure = dates(names)
+            names = [d.strftime("%A") if d else "" for d in read]
+            if not sure:
+                print("\nThe dates can be read in two ways (03/04 is March or April), so no weekday is shown. Write them like 2027-01-31.")
+        for name, (_, n) in zip(names, good):
+            groups.setdefault(name or "unknown", []).append(n)
         print("\nMedian by " + a.by)
         for name, ns in sorted(groups.items(), key=lambda x: -statistics.median(x[1])):
             print("  {:>9}  {:<18} {} posts{}".format(show(statistics.median(ns)), name[:18], len(ns), "" if len(ns) >= ENOUGH else "  (too few to tell)"))

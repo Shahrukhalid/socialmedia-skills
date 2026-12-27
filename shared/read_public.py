@@ -105,6 +105,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         found = read(a.url)
+        if not found:
+            raise ValueError("the post was deleted, is hidden, or does not exist")
         for p in found:
             pad = "  " * min(p["depth"], 6)
             print("{}{} (@{}), {}, {} likes".format(pad, p["name"], p["handle"], p["date"], p["likes"]))
@@ -119,7 +121,7 @@ def main(argv=None):
         return 0
     except urllib.error.HTTPError as e:
         print("Not read: the network answered {}. The post may be private or deleted.".format(e.code), file=sys.stderr)
-    except (OSError, ValueError, KeyError) as e:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
         print("Not read: {}".format(e if isinstance(e, ValueError) else type(e).__name__), file=sys.stderr)
     return 1
 

@@ -2,7 +2,25 @@
 
 ## Next
 
-- New README: install in three steps, what to say, help, and pictures that show how it works. They stand still when your computer asks for less motion.
+Repaired after a full audit:
+
+- **Fact check:** it missed changed names at the start of a sentence, currencies ($500 and €500), sizes (3K and 3M, million and billion), units (days and weeks) and written-out numbers. Now it shows them all. It also knows "not" in Urdu, Hindi and Arabic.
+- **Limits:** Instagram allows 5 hashtags since December 2025, not 30. YouTube counts characters, so Urdu and Hindi descriptions get the full 5,000. X counts example.com as a link, also without https. X Premium: `--limit`.
+- **Threads:** a list keeps its lines, and "1." is no longer cut off from its text.
+- **Subtitles:** the tool stopped with an error on Python 3.9.
+- **Hindi and other scripts with vowel signs:** hashtags on Bluesky were cut off, and words were counted wrongly.
+- **Links before ۔ or ؟** in Urdu and Arabic texts no longer swallow the sign.
+- **Results:** 0.045 was read as 45. Dates like 12/25/2026, files from Excel and Windows, and files with a title line on top now work.
+- **Follow-ups:** a talk was closed after two replies, even when the other person kept answering. Now only silence closes it, with the new command `nudged`.
+- **Audience:** two people with the same name are counted as two.
+- **Reminders:** "6:30 p.m." became morning, and two equal posts on one day became one reminder.
+- **Slides:** the tool refuses to replace your slide text, and names pictures left from an earlier version.
+- **Publishing:** will not run from inside a skill folder, where an update could delete the list that prevents double posts. Names on Bluesky can be tapped.
+
+New:
+
+- Install directly in Codex, Claude and Antigravity.
+- README: every skill explained with a sentence to say, help, and moving pictures. They stand still when your computer asks for less motion.
 
 ## 0.2.0
 

@@ -20,10 +20,19 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "platforms.json"
 
+# Vowel signs and joiners that belong to a letter in Hindi, Urdu, Arabic, Thai and others.
+SIGNS = ("\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06dc\u06df-\u06e4\u06e7\u06e8\u06ea-\u06ed"
+         "\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963\u0981-\u0983\u09bc-\u09cd\u09d7\u0a01-\u0a03\u0a3c-\u0a51\u0a70\u0a71\u0a81-\u0a83\u0abc-\u0acd"
+         "\u0b01-\u0b03\u0b3c-\u0b57\u0b82\u0bbe-\u0bcd\u0bd7\u0c00-\u0c04\u0c3e-\u0c56\u0c81-\u0c83\u0cbc-\u0cd6\u0d00-\u0d03\u0d3e-\u0d4d\u0d57\u0dca-\u0ddf"
+         "\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\u102b-\u103e\u17b4-\u17d3")
+
 URL = re.compile(r"https?://[^\s<>\"'\u201c\u201d]+", re.I)
 MENTION = re.compile(r"(?<![\w@/.])@([\w.]*\w)")
 FULL_HANDLE = re.compile(r"(?<![\w@/.])@(\w[\w.-]*)@([\w-]+(?:\.[\w-]+)+)")
-HASHTAG = re.compile(r"(?<![\w&/#])#(\w*[^\W\d_]\w*)")
+HASHTAG = re.compile(r"(?<![\w&/#])#([\w{0}]*[^\W\d_][\w{0}]*)".format(SIGNS))
+# X turns these into links without https:// as well. Only common endings are known here.
+BARE = re.compile(r"(?<![\w@./-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:com|org|net|info|biz|edu|gov|co|io|ai|app|dev|shop|store|online|site|blog|tech|me|tv"
+                  r"|news|agency|studio|xyz|uk|pk|in|ae|sa|de|fr|es|it|nl|ca|au|us|eu)(?![\w-]|\.\w)(?:/[^\s<>\"']*)?", re.I)
 # Things that are easy to leave in a draft by accident.
 PLACEHOLDER = re.compile(
     r"\[(?:[A-Z][A-Z _-]{2,}|(?i:your [^\]]+|insert [^\]]+|link|name|number))\]"
@@ -38,7 +47,7 @@ ZWJ, KEYCAP = 0x200D, 0x20E3
 
 def trim_url(url):
     """Drop punctuation that ends the sentence rather than the link."""
-    while url and (url[-1] in ".,;:!?" or (url[-1] == ")" and url.count(")") > url.count("("))):
+    while url and (url[-1] in ".,;:!?\u060c\u061b\u061f\u06d4\u0964\u3001\u3002\uff01\uff1f\u2026\u00bb*" or (url[-1] == ")" and url.count(")") > url.count("("))):
         url = url[:-1]
     return url
 
@@ -57,6 +66,11 @@ def without_urls(text):
         found += 1
     out.append(text[last:])
     return "".join(out), found
+
+
+def bare_links(text):
+    """Links written without https://, such as example.com."""
+    return [trim_url(m.group()) for m in BARE.finditer(without_urls(text)[0])]
 
 
 def is_emoji(ch):
@@ -109,6 +123,9 @@ def is_emoji_cluster(cl):
 def x_length(text):
     text = unicodedata.normalize("NFC", text)
     rest, links = without_urls(text)
+    for link in bare_links(text):
+        rest = rest.replace(link, "", 1)
+        links += 1
     total = links * 23
     for cl in clusters(rest):
         if is_emoji_cluster(cl):
@@ -148,13 +165,33 @@ def youtube_tags_length(tags):
     return sum(len(t) + (2 if " " in t else 0) for t in tags) + max(0, len(tags) - 1)
 
 
+# After these a full stop does not end the sentence.
+TITLE = re.compile(r"(?:^\d{1,3}|(?<!\w)(?:Dr|Mr|Mrs|Ms|Prof|Rs|vs|e\.g|i\.e))\.$", re.I)
+CLOCK = re.compile(r"(?<!\w)[ap]\.m\.$", re.I)
+
+
+def goes_on(before, after):
+    return bool(TITLE.search(before) or CLOCK.search(before) and after[:1].islower())
+
+
+def split_sentences(line):
+    """Cut one line into sentences. "1. Do this" and "Dr. Khan" stay whole."""
+    out = []
+    for part in re.split(r"(?<=[.!?\u061f\u06d4\u3002\u0964])\s+", line.strip()):
+        if out and goes_on(out[-1], part):
+            out[-1] += " " + part
+        elif part:
+            out.append(part)
+    return out
+
+
 def split_thread(text, how, limit, extra_ok=lambda part: True):
     """Split a long text into numbered parts at paragraph, sentence or word ends."""
     pieces = []
     for para in re.split(r"\n\s*\n", text.strip()):
-        for i, sentence in enumerate(re.split(r"(?<=[.!?\u061f\u06d4\u3002])\s+", para.strip())):
-            if sentence:
-                pieces.append(("\n\n" if i == 0 else " ", sentence))
+        for j, line in enumerate(para.strip().splitlines()):
+            for i, sentence in enumerate(split_sentences(line)):
+                pieces.append((" " if i else "\n" if j else "\n\n", sentence))
 
     def fits(part, room):
         return count(part, how) <= room and extra_ok(part)
@@ -256,6 +293,11 @@ def check(key, rule, text, title=None, tags=None, alt=None, limit=None):
         for ch, name in HIDDEN.items():
             if ch in part:
                 warnings.append("Hidden character in the text: {}.".format(name))
+    if key == "x" and bare_links(text):
+        warnings.append("X makes a link of {}, so it counts as 23.".format(bare_links(text)[0]))
+    soft = rule.get("bytes_note")
+    if soft and len(text.encode("utf-8", "surrogatepass")) > soft:
+        warnings.append("More than {} bytes. If the upload is refused, shorten it: some tools count bytes.".format(soft))
     if rule.get("note"):
         warnings.append(rule["note"])
     return {
@@ -263,6 +305,11 @@ def check(key, rule, text, title=None, tags=None, alt=None, limit=None):
         "left": most - used, "hashtags": len(hashtags), "mentions": len(mentions), "links": links,
         "errors": errors, "warnings": warnings, "basis": rule["basis"], "source": rule["source"],
     }
+
+
+def decode(raw):
+    """Read UTF-8, and the UTF-16 that some Windows programs save."""
+    return raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
 
 
 def main(argv=None):
@@ -274,7 +321,7 @@ def main(argv=None):
     ap.add_argument("--title")
     ap.add_argument("--tags", help="comma-separated tags (YouTube)")
     ap.add_argument("--alt", help="alt text of the picture")
-    ap.add_argument("--limit", type=int, help="your server's own limit (Mastodon)")
+    ap.add_argument("--limit", type=int, help="your own limit: a Mastodon server, or X Premium")
     ap.add_argument("--split", action="store_true", help="split into a numbered thread")
     ap.add_argument("--json", action="store_true", help="print the result as JSON")
     ap.add_argument("--list", action="store_true", help="list platforms, limits and sources")
@@ -297,12 +344,12 @@ def main(argv=None):
     if wrong:
         print("Unknown platform: {}. Known: {}".format(", ".join(wrong), ", ".join(known)), file=sys.stderr)
         return 2
-    if args.limit is not None and (args.limit < 1 or names != ["mastodon"]):
-        print("--limit is only for mastodon, and must be 1 or more.", file=sys.stderr)
+    if args.limit is not None and (args.limit < 1 or names not in (["mastodon"], ["x"])):
+        print("--limit is only for mastodon or x, one at a time, and must be 1 or more.", file=sys.stderr)
         return 2
     try:
         raw = sys.stdin.buffer.read() if path == "-" else Path(path).read_bytes()
-        text = raw.decode("utf-8-sig").replace("\r\n", "\n").strip("\n")
+        text = decode(raw).replace("\r\n", "\n").strip("\n")
     except (OSError, UnicodeDecodeError) as e:
         print("Cannot read the text: {}".format(e), file=sys.stderr)
         return 2

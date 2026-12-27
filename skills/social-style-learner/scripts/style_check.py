@@ -19,7 +19,12 @@ import unicodedata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-WORD = re.compile(r"[^\W\d_]+(?:['\u2019][^\W\d_]+)*")
+# Vowel signs and joiners that belong to a letter in Hindi, Urdu, Arabic, Thai and others.
+SIGNS = ("\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06dc\u06df-\u06e4\u06e7\u06e8\u06ea-\u06ed"
+         "\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963\u0981-\u0983\u09bc-\u09cd\u09d7\u0a01-\u0a03\u0a3c-\u0a51\u0a70\u0a71\u0a81-\u0a83\u0abc-\u0acd"
+         "\u0b01-\u0b03\u0b3c-\u0b57\u0b82\u0bbe-\u0bcd\u0bd7\u0c00-\u0c04\u0c3e-\u0c56\u0c81-\u0c83\u0cbc-\u0cd6\u0d00-\u0d03\u0d3e-\u0d4d\u0d57\u0dca-\u0ddf"
+         "\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\u102b-\u103e\u17b4-\u17d3")
+WORD = re.compile(r"[^\W\d_](?:[^\W\d_]|[{0}\u200c\u200d])*(?:['\u2019][^\W\d_]+)*".format(SIGNS))
 ENDS = ".!?\u061f\u06d4\u3002\u0964"
 LINK = re.compile(r"https?://\S+")
 MARKS = {
@@ -41,20 +46,37 @@ def is_list(line):
 
 def starts_with_emoji(line):
     line = line.strip()
-    return bool(line) and unicodedata.category(line[0]) == "So"
+    return bool(line) and unicodedata.category(line[0]) == "So" and ord(line[0]) > 0x2122
+
+
+# After these a full stop does not end the sentence.
+TITLE = re.compile(r"(?:^\d{1,3}|(?<!\w)(?:Dr|Mr|Mrs|Ms|Prof|Rs|vs|e\.g|i\.e))\.$", re.I)
+CLOCK = re.compile(r"(?<!\w)[ap]\.m\.$", re.I)
+
+
+def goes_on(before, after):
+    return bool(TITLE.search(before) or CLOCK.search(before) and after[:1].islower())
+
+
+def without_links(text):
+    """Put the word "link" where a link was. A full stop after it still ends the sentence."""
+    return LINK.sub(lambda m: "link" + re.search(r"[.,;:!?)\u061f\u06d4\u060c]*$", m.group()).group(), text)
 
 
 def sentences(text):
     out = []
-    for line in LINK.sub("link", text).splitlines():
+    for line in without_links(text).splitlines():
+        start = len(out)
         for s in re.split(r"(?<=[" + ENDS + r"])[\"'\u201d\u2019)]*\s+", line.strip()):
-            if WORD.search(s):
+            if len(out) > start and goes_on(out[-1], s):
+                out[-1] += " " + s.strip()
+            else:
                 out.append(s.strip())
-    return out
+    return [s for s in out if WORD.search(s)]
 
 
 def emoji(text):
-    return sum(1 for c in text if unicodedata.category(c) == "So" and ord(c) > 0x2000)
+    return sum(1 for c in text if unicodedata.category(c) == "So" and ord(c) > 0x2122)
 
 
 def measure(text):
@@ -80,7 +102,9 @@ def measure(text):
 
 
 def read(path):
-    return Path(path).read_bytes().decode("utf-8-sig").replace("\r\n", "\n").strip()
+    raw = Path(path).read_bytes()
+    # Some Windows programs save UTF-16.
+    return raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig").replace("\r\n", "\n").strip()
 
 
 def samples(folder):
@@ -142,21 +166,42 @@ def patterns(text):
     return hits
 
 
-NEGATIVE = re.compile(r"\b(?:not|no|never|none|without|cannot)\b|n't\b", re.I)
+NEGATIVE = re.compile(r"\b(?:not|no|never|none|without|cannot|nahi|nahin|nai|bina)\b|n't\b"
+                      r"|(?<!\w)(?:\u0646\u06c1\u06cc\u06ba|\u0646\u06c1|\u0628\u063a\u06cc\u0631|\u0644\u0627|\u0644\u0645|\u0644\u0646|\u0644\u064a\u0633|\u092c\u093f\u0928\u093e|\u0928\u0939\u0940\u0902)(?!\w)", re.I)
+# An amount is only right together with its currency, size and unit: $3K is not €3M, 5 days is not 5 weeks.
+UNIT = r"(?:\s(?:km|kg|cm|mm|[kmgt]b|px|pixels?|miles?|met(?:er|re)s?|seconds?|minutes?|hours?|days?|weeks?|months?|years?)\b)?"
+AMOUNT = re.compile(r"(?:(?:[$\u20ac\u00a3\u20b9\u20a8\u00a5]|\b(?:Rs\.?|PKR|USD|EUR|GBP|AED|SAR|INR))\s?)?(?<!\d)(?<!\d[.,:/])-?\d(?:[\d.,:/]*\d)?"
+                    r"(?:\s?%|\s?(?:thousand|million|billion|trillion|lakh|crore|percent|hazaar|hazar)\b|[a-z]{1,3}\b)?" + UNIT, re.I)
+COUNTED = re.compile(r"\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen"
+                     r"|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|millions?|billions?|dozens?|half|twice|double|triple)\b" + UNIT, re.I)
+# Words that often open a sentence, so a capital letter there says nothing.
+OPENERS = set("""a about after again all almost also although always an and another any anyone anything are as ask at back be because been before behind being below
+besides best better between both but by call can check choose come could did do does don't each either else even every everybody everyone everything few finally find
+first for from get give go good had has have he hello her here hers hey hi his how however i if in inside instead into is it its just keep last later learn less let like
+look made make many maybe me more most much must my near neither never new next no nobody none not nothing now of off on once one only open or other our out over people
+perhaps please put read right same save say second see send she should show since so some somebody someone something sometimes start still stop such take tell than thank
+thanks that the their them then there these they thing things think third this those though through to today together tomorrow tonight too try two three four five six
+seven eight nine ten under until up use very wait want was we well were what when where whether which while who whose why will with without work worse worst would write
+yes yesterday yet you your""".split())
 
 
 def fact_list(text):
     text = text.replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
     links = [x.rstrip(".,;:!?)") for x in LINK.findall(text)]
     bare = LINK.sub(" ", text)
-    names = set()
+    names, openers = set(), set()
     for s in sentences(bare):
         words = re.findall(r"[^\W_][\w'&-]*", s)
         names |= {re.sub(r"'s$", "", w) for w in words[1:] if w[0].isupper() and w != "I" and not w.startswith("I'")}
-    numbers = [re.sub(r"(?<=\d),(?=\d{3})", "", n).rstrip(".,") for n in re.findall(r"\d[\d.,:/]*%?", bare)]
+        first = words[0] if words else ""
+        names.discard("Rs")
+        if first[:1].isupper() and first.lower() not in OPENERS and not re.search(r"(?:ing|ly|ed)$|'", first):
+            openers.add(first)
+    numbers = [re.sub(r"\s+", " ", re.sub(r"(?<=\d),(?=\d{3})", "", n)).lower() for n in AMOUNT.findall(bare)]
+    numbers = [re.sub(r"\s?(?:percent|%)$", "%", n) for n in numbers] + [n.lower() for n in COUNTED.findall(AMOUNT.sub(" ", bare))]
     return {
         "number": numbers, "link": links, "account": re.findall(r"(?<!\w)@[\w.]*\w", bare),
-        "quote": re.findall(r'"([^"\n]{4,})"', bare), "name": sorted(names),
+        "quote": re.findall(r'"([^"\n]{4,})"', bare), "name": sorted(names), "maybe a name": sorted(openers - names),
         "word for no": [m.lower() for m in NEGATIVE.findall(bare)],
     }
 
@@ -170,7 +215,7 @@ def compare_facts(old, new):
     for kind in a:
         for x in sorted(set(a[kind]) | set(b[kind])):
             d = b[kind].count(x) - a[kind].count(x)
-            if kind == "name":
+            if "name" in kind:
                 # A name may only have moved to the start of a sentence.
                 if d < 0 and x.lower() in everywhere or d > 0 and x.lower() in before:
                     continue
@@ -178,6 +223,9 @@ def compare_facts(old, new):
                 lost.append((kind, x))
             elif d > 0:
                 added.append((kind, x))
+    # A first word has a capital anyway. That one is gone only matters when another took its place.
+    if not any(kind == "maybe a name" for kind, _ in added):
+        lost = [x for x in lost if x[0] != "maybe a name"]
     return lost, added
 
 

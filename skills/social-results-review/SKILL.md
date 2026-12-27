@@ -11,7 +11,7 @@ metadata:
 Read `references/house-rules.md`. Compare the account with itself. Averages from the internet come from other accounts and prove nothing here.
 
 ## Steps
-1. **Get the export.** A CSV with one row per post. Useful columns: date, platform, format, text, views or reach, likes, comments, shares, saves, clicks. Missing columns are fine.
+1. **Get the export.** A CSV with one row per post. Useful columns: date, platform, format, text, views or reach, likes, comments, shares, saves, clicks. Missing columns are fine. Files from Excel, from Windows and with a title line on top work as they are.
 2. **Run the script** on it:
 
    ```bash
@@ -19,7 +19,7 @@ Read `references/house-rules.md`. Compare the account with itself. Averages from
    python3 scripts/review_results.py export.csv --metric clicks --by format
    ```
 
-   It prints the median, the posts far above and below it, and the medians per group. It says "too few" when a group has fewer than five posts. If it cannot find a column, name it with `--metric`.
+   It prints the median, the posts far above and below it, and the medians per group. It says "too few" when a group has fewer than five posts. If it cannot find a column, name it with `--metric`. `--by weekday` compares the days.
 3. **Choose the number that matters** for the goal in `social/brand.md`. Views are not customers. If they want calls, ask how many calls came, even if the platform cannot say.
 4. **Read the outliers.** Open the best three and the worst three posts. What did the best share that the worst did not: subject, opening, format, day, a share by somebody big?
 5. **Offer reasons as guesses.** The numbers show that something happened, not why. For each guess, name the next post that would test it.

@@ -17,7 +17,8 @@ from pathlib import Path
 def lines(text, most):
     """Cut the text into short lines, and never across the end of a sentence."""
     out = []
-    for sentence in re.split(r"(?<=[.!?\u061f\u06d4\u3002])\s+|\n+", text.strip()):
+    # "Dr. Khan" and "1. Do this" are not the end of a sentence.
+    for sentence in re.split(r"(?<=[.!?\u061f\u06d4\u3002\u0964])(?<!\bDr\.)(?<!\bMr\.)(?<!\bMs\.)(?<!\bMrs\.)(?<!\bRs\.)(?<!^\d\.)(?<!\n\d\.)\s+|\n+", text.strip()):
         cur = ""
         for word in sentence.split():
             if cur and len(cur) + 1 + len(word) > most:
@@ -31,7 +32,7 @@ def lines(text, most):
 
 
 def weight(line):
-    pause = 6 if re.search(r"[.!?\u061f\u06d4\u3002]$", line) else 3 if re.search(r"[,;:\u060c]$", line) else 0
+    pause = 6 if re.search(r"[.!?\u061f\u06d4\u3002\u0964]$", line) else 3 if re.search(r"[,;:\u060c]$", line) else 0
     return len(line) + pause
 
 
@@ -66,9 +67,10 @@ def main(argv=None):
         print("Seconds and speed must be above 0, and width at least 8.", file=sys.stderr)
         return 2
     try:
-        text = Path(a.file).read_text(encoding="utf-8-sig")
+        raw = Path(a.file).read_bytes()
+        text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
         made = srt(text, a.seconds, a.speed, a.width)
-        Path(a.out).write_text(made, encoding="utf-8", newline="\n")
+        Path(a.out).write_bytes(made.encode("utf-8"))
     except (OSError, UnicodeDecodeError, ValueError) as e:
         print("Not made: {}".format(e), file=sys.stderr)
         return 2

@@ -1,0 +1,12 @@
+{
+  "name": "socialmedia-skills",
+  "owner": {"name": "Shahrukh Khalid", "url": "https://github.com/Shahrukhalid"},
+  "description": "26 free social media skills by Shahrukh Khalid.",
+  "plugins": [
+    {
+      "name": "socialmedia-skills",
+      "source": "./",
+      "description": "Write in your own voice, make slides and videos, check every fact and limit, and publish only after your yes."
+    }
+  ]
+}

@@ -29,6 +29,7 @@ import make_slides  # noqa: E402
 import make_subtitles  # noqa: E402
 import publish_post  # noqa: E402
 import read_public  # noqa: E402
+import read_table  # noqa: E402
 import review_results  # noqa: E402
 import style_check  # noqa: E402
 import video_kit  # noqa: E402
@@ -85,8 +86,8 @@ class Limits(unittest.TestCase):
             self.assertFalse(self.fits(key, "a" * (n + 1)), key)
 
     def test_instagram_tags(self):
-        self.assertTrue(self.fits("instagram", " ".join("#t%d" % i for i in range(30))))
-        self.assertFalse(self.fits("instagram", " ".join("#t%d" % i for i in range(31))))
+        self.assertTrue(self.fits("instagram", " ".join("#t%d" % i for i in range(5))))
+        self.assertFalse(self.fits("instagram", " ".join("#t%d" % i for i in range(6))))
         self.assertFalse(self.fits("instagram", " ".join("@u%d" % i for i in range(21))))
 
     def test_threads_links(self):
@@ -97,7 +98,19 @@ class Limits(unittest.TestCase):
         self.assertTrue(self.fits("youtube", "text", title="t" * 100))
         self.assertFalse(self.fits("youtube", "text", title="t" * 101))
         self.assertFalse(self.fits("youtube", "a < b", title="t"))
-        self.assertFalse(self.fits("youtube", "\u0633" * 2501, title="t"))
+        # Characters count, not bytes: Urdu and Hindi texts get the same room as English ones.
+        self.assertTrue(self.fits("youtube", "\u0633" * 5000, title="t"))
+        self.assertFalse(self.fits("youtube", "\u0633" * 5001, title="t"))
+
+    def test_links_without_https(self):
+        self.assertEqual(cp.x_length("example.com"), 23)
+        self.assertEqual(cp.x_length("See www.shop.co.uk/a?b=1 now"), 4 + 23 + 4)
+        for no_link in ("me@example.com", "e.g. this", "Node.js", "3.5 kg", "@name.com"):
+            self.assertEqual(cp.x_length(no_link), len(no_link), no_link)
+        self.assertEqual(cp.urls("\u062f\u06cc\u06a9\u06be\u06cc\u06ba https://a.example/x\u06d4"), ["https://a.example/x"])
+
+    def test_hashtags_with_vowel_signs(self):
+        self.assertEqual(cp.HASHTAG.findall("#\u0939\u093f\u0928\u094d\u0926\u0940, #news #1"), ["\u0939\u093f\u0928\u094d\u0926\u0940", "news"])
 
     def test_leftovers(self):
         for bad in ("Hi [your name]", "Call {{phone}}", "TODO price", "Lorem ipsum", ""):
@@ -111,6 +124,9 @@ class Limits(unittest.TestCase):
         self.assertEqual(run(cp.main, "nowhere", "-", stdin=b"hello")[0], 2)
         self.assertEqual(run(cp.main, "x", "/no/such/file")[0], 2)
         self.assertEqual(run(cp.main, "mastodon", "-", "--limit", "900", stdin=b"h" * 900)[0], 0)
+        self.assertEqual(run(cp.main, "x", "-", "--limit", "25000", stdin=b"h" * 900)[0], 0)
+        self.assertEqual(run(cp.main, "linkedin", "-", "--limit", "900", stdin=b"h")[0], 2)
+        self.assertEqual(run(cp.main, "x", "-", stdin="Saved by Windows".encode("utf-16"))[0], 0)
         self.assertEqual(run(cp.main, "--list")[0], 0)
 
     def test_data(self):
@@ -129,6 +145,13 @@ class Threads(unittest.TestCase):
         joined = " ".join(re.sub(r" \d+/\d+$", "", p) for p in parts)
         self.assertEqual(joined.split(), text.split())
 
+    def test_lists_stay_lists(self):
+        text = "Start.\n\n" + "\n".join("%d. Do the thing number %d with care and patience today" % (i, i) for i in range(1, 9))
+        for part in cp.split_thread(text, "x_weighted", 280):
+            self.assertNotRegex(part, r"(?m)(^| )\d\.( \d/\d)?$")
+            self.assertNotRegex(part, r"today \d\.")
+        self.assertEqual(cp.split_sentences("1. Do it. Dr. Khan came at 5 p.m. on Friday. In 2026. Then"), ["1. Do it.", "Dr. Khan came at 5 p.m. on Friday.", "In 2026.", "Then"])
+
     def test_short_and_impossible(self):
         self.assertEqual(cp.split_thread("Short.", "x_weighted", 280), ["Short."])
         with self.assertRaises(ValueError):
@@ -142,8 +165,36 @@ class Tools(unittest.TestCase):
         self.dir = Path(d.name).resolve()
 
     def test_numbers(self):
-        for s, n in (("1,234", 1234), ("1.234", 1234), ("12.5", 12.5), ("3.4K", 3400), ("5%", 5), ("1.234,5", 1234.5), ("", None), ("n/a", None)):
-            self.assertEqual(review_results.number(s), n, s)
+        for column, wanted in ((["1,234", "56", "7,001,000"], [1234, 56, 7001000]), (["1.234", "56"], [1234, 56]), (["1.234,5", "2"], [1234.5, 2]),
+                               (["1,234.5", "3.4K", "", "n/a"], [1234.5, 3400, None, None]), (["0.045", "3.125", "2.5"], [.045, 3.125, 2.5]),
+                               (["0,045", "3,125"], [.045, 3.125]), (["5%", "3.125%"], [5, 3.125]), (["3,4K", "\u20ac12"], [3400, 12]), (["-5"], [-5])):
+            self.assertEqual(read_table.numbers(column), wanted, column)
+
+    def test_dates(self):
+        def days(*column):
+            got, sure = read_table.dates(column)
+            return [d and d.date().isoformat() for d in got], sure
+
+        self.assertEqual(days("12/25/2026", "01/02/2027"), (["2026-12-25", "2027-01-02"], True))
+        self.assertEqual(days("25/12/2026 10:00", "01/02/2027"), (["2026-12-25", "2027-02-01"], True))
+        self.assertEqual(days("03/04/2026"), ([None], False))
+        self.assertEqual(days("03.04.2026", "2026-12-01T10:00", "Dec 5, 2026", "5 Dec 2026", "Sat, 5 Dec 2026", "soon"),
+                         (["2026-04-03", "2026-12-01", "2026-12-05", "2026-12-05", "2026-12-05", None], True))
+
+    def test_tables_as_people_have_them(self):
+        f = self.dir / "t.csv"
+        for raw in (b"Post analytics, my page\nPost title,Created date,Impressions\n\"Hi, you\",12/25/2026,500\n",
+                    b"Post title;Created date;Impressions\n\"Hi, you\";12/25/2026;500\n",
+                    "Post title\tCreated date\tImpressions\nHi, you\t12/25/2026\t500\n".encode("utf-16"),
+                    b"\xef\xbb\xbfPost title,Created date,Impressions\r\n\"Hi, you\",12/25/2026,500\r\n"):
+            f.write_bytes(raw)
+            head, rows = read_table.read_table(f, review_results.METRICS + review_results.LABELS + review_results.DATES)
+            self.assertEqual(rows, [{"Post title": "Hi, you", "Created date": "12/25/2026", "Impressions": "500"}], raw)
+            self.assertIn("Friday", run(review_results.main, f, "--by", "weekday")[1])
+        f.write_bytes("text,likes\nCaf\u00e9,5\n".encode("cp1252"))
+        self.assertIn("Caf\u00e9", str(read_table.read_table(f, ["likes"])[1]))
+        f.write_bytes(b"")
+        self.assertEqual(run(review_results.main, f)[0], 2)
 
     def test_results(self):
         f = self.dir / "e.csv"
@@ -161,6 +212,21 @@ class Tools(unittest.TestCase):
         self.assertEqual(times[0][0], "00:00:00,000")
         self.assertEqual(times[-1][1], "00:00:10,000")
         self.assertTrue(all(a[1] == b[0] for a, b in zip(times, times[1:])))
+
+    def test_subtitle_file(self):
+        (self.dir / "s.txt").write_text("Dr. Khan is here. 1 of 2.", encoding="utf-8")
+        self.assertEqual(run(make_subtitles.main, self.dir / "s.txt", "--seconds", "4", "-o", self.dir / "s.srt")[0], 0)
+        made = (self.dir / "s.srt").read_bytes()
+        self.assertIn(b"\nDr. Khan is here.\n", made)
+        self.assertNotIn(b"\r", made)
+
+    def test_reminder_times(self):
+        plan = ("| Date and time | Network | Post in one sentence | Status |\n|---|---|---|---|\n| 2027-01-31 6:30 p.m. | X | Same | draft |\n"
+                "| 2027-01-31 08:00 | X | Same | draft |\n| 2027-02-01 08:00 | X | Out | Published 1 Feb |\n")
+        made, n, skipped = make_reminders.build(plan, timezone.utc, 10, datetime(2027, 1, 1, tzinfo=timezone.utc))
+        self.assertEqual((n, skipped), (2, []))
+        self.assertIn("DTSTART:20270131T183000Z", made)
+        self.assertEqual(len(set(re.findall("UID:(.+)", made))), 2)
 
     def test_reminders(self):
         plan = ("| Date | Time and zone | Platform | Subject | Job | Material needed, and from whom | Status |\n|---|---|---|---|---|---|---|\n"
@@ -199,6 +265,14 @@ class Tools(unittest.TestCase):
         f = self.dir / "s.md"
         f.write_text(text, encoding="utf-8")
         self.assertEqual(run(make_slides.main, f, "-o", self.dir / "s.html", "--ink", "#dddddd")[0], 2)
+
+    def test_slides_keep_the_source(self):
+        f = self.dir / "s.md"
+        f.write_text("# One\n# Two", encoding="utf-8")
+        self.assertEqual(run(make_slides.main, f, "-o", f)[0], 2)
+        self.assertEqual(f.read_text(encoding="utf-8"), "# One\n# Two")
+        self.assertEqual(run(make_slides.main, f, "-o", self.dir / "s.html")[0], 0)
+        self.assertIn("<h1>One</h1><p><b>Two</b></p>", (self.dir / "s.html").read_text(encoding="utf-8"))
 
     def test_install(self):
         to = self.dir / "there"
@@ -243,6 +317,12 @@ class StandIn(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(json.dumps(answer).encode())
 
+    def do_GET(self):
+        known = self.path.endswith("resolveHandle?handle=friend.example")
+        self.send_response(200 if known else 400)
+        self.end_headers()
+        self.wfile.write(b'{"did": "did:plc:friend"}' if known else b"{}")
+
     def log_message(self, *args):
         pass
 
@@ -283,6 +363,19 @@ class Publishing(unittest.TestCase):
         self.assertEqual(marked, ["https://a.example/x", "#news"])
         self.assertEqual(record["embed"]["images"][0]["alt"], "A door")
         self.assertEqual(run(publish_post.main, *args)[0], 1)  # the same post twice
+
+    def test_bluesky_names(self):
+        Path("p.txt").write_text("Gr\u00fc\u00dfe @friend.example and @nobody.example", encoding="utf-8")
+        self.assertEqual(run(publish_post.main, "bluesky", "p.txt", "--send", self.code("bluesky", "p.txt"))[0], 0)
+        marks = json.loads(StandIn.seen[-1][2])["record"]["facets"]
+        self.assertEqual([(m["index"], m["features"][0]["did"]) for m in marks], [({"byteStart": 8, "byteEnd": 23}, "did:plc:friend")])
+
+    def test_not_from_inside_the_skill(self):
+        os.chdir(Path(publish_post.__file__).resolve().parent)
+        code, _, err = run(publish_post.main, "telegram", ROOT / "README.md", "--limit", "5")
+        self.assertEqual(code, 2)
+        code, _, err = run(publish_post.main, "telegram", ROOT / "LICENSE")
+        self.assertIn("project folder", err)
 
     def test_mastodon_later(self):
         args = ("mastodon", "p.txt", "--at", "2099-01-31T18:30:00+05:00")
@@ -384,12 +477,20 @@ class Style(unittest.TestCase):
         old = 'Load time went from 9 to 3 seconds for Ali. It does not need new hosting. See https://a.example/x and @ali_shop.'
         self.assertEqual(style_check.compare_facts(old, "Ali's shop went from 9 to 3 seconds. New hosting is not needed. @ali_shop, https://a.example/x"), ([], []))
         lost, added = style_check.compare_facts(old, "Load time went from 9 to 2 seconds for Sara. It needs new hosting.")
-        self.assertIn(("number", "3"), lost)
+        self.assertIn(("number", "3 seconds"), lost)
         self.assertIn(("word for no", "not"), lost)
         self.assertIn(("link", "https://a.example/x"), lost)
-        self.assertIn(("number", "2"), added)
+        self.assertIn(("number", "2 seconds"), added)
         self.assertIn(("name", "Sara"), added)
-        self.assertEqual(style_check.compare_facts("It cost 1,200 dollars.", "It cost 1200 dollars."), ([], []))
+        for a, b in (("It cost 1,200 dollars.", "It cost 1200 dollars."), ("It is 20 percent.", "It is 20%."), ("Growing is hard.", "It is hard to grow.")):
+            self.assertEqual(style_check.compare_facts(a, b), ([], []), a)
+
+    def test_small_changes_that_matter(self):
+        for a, b in (("Sara called us.", "Nadia called us."), ("It cost $500.", "It cost \u20ac500."), ("3K people came.", "3M people came."), ("Three paid.", "Four paid."),
+                     ("Sales grew 2 million.", "Sales grew 2 billion."), ("Ready in 5 days.", "Ready in 5 weeks."), ("nine seconds", "nine minutes"), ("version v1.2.3", "version v1.2.4"),
+                     ("\u06cc\u06c1 \u0646\u06c1\u06cc\u06ba \u06c1\u06d2", "\u06cc\u06c1 \u06c1\u06d2")):
+            lost, added = style_check.compare_facts(a, b)
+            self.assertTrue(lost, a)
 
     def test_edits(self):
         got = style_check.edits("We are excited to share news. The shop opens at nine. Come early.", "The shop opens at ten. Come early.")
@@ -397,6 +498,8 @@ class Style(unittest.TestCase):
         self.assertEqual(got["changed"], [("The shop opens at nine.", "The shop opens at ten.")])
 
     def test_other_scripts(self):
+        self.assertEqual(len(style_check.WORD.findall("\u0939\u093f\u0928\u094d\u0926\u0940 \u092e\u0947\u0902 \u0932\u093f\u0916\u0928\u093e")), 3)
+        self.assertEqual(style_check.sentences("See https://a.example/x. Then \u201cDr. Khan\u201d left."), ["See link.", "Then \u201cDr. Khan\u201d left."])
         self.assertEqual(style_check.measure("\u06cc\u06c1 \u0627\u06cc\u06a9 \u0628\u0627\u062a \u06c1\u06d2\u06d4 \u062f\u0648\u0633\u0631\u06cc \u0628\u0627\u062a\u06d4")[0]["sentence"], 3)
 
 
@@ -419,9 +522,16 @@ class People(unittest.TestCase):
         self.assertEqual(go(*add)[0], 2)
         self.assertIn("0 due, 1 waiting", go("due")[1])
         self.assertIn("1 due, 0 waiting", go("due", on=date(2027, 1, 12))[1])
-        self.assertIn("open, look again on 2027-01-17", go("answered", "1", on=date(2027, 1, 12))[1])
-        self.assertIn("last try", go("due", on=date(2027, 1, 17))[1])
-        self.assertIn("closed", go("answered", "1", on=date(2027, 1, 17))[1])
+        # Somebody who keeps answering stays on the list.
+        for _ in range(3):
+            self.assertIn("open, look again on 2027-01-17", go("answered", "1", on=date(2027, 1, 12))[1])
+        self.assertIn("first follow-up", go("due", on=date(2027, 1, 17))[1])
+        self.assertIn("open", go("nudged", "1", on=date(2027, 1, 17))[1])
+        self.assertIn("last try", go("due", on=date(2027, 1, 22))[1])
+        # A spreadsheet saved the list with its own separator and dates.
+        f.write_text(f.read_text(encoding="utf-8").replace(",", ";").replace("2027-01-22", "22/01/2027").replace("2027-01-17", "17/01/2027"), encoding="utf-8")
+        self.assertIn("last try", go("due", on=date(2027, 1, 22))[1])
+        self.assertIn("closed", go("nudged", "1", on=date(2027, 1, 22))[1])
         self.assertIn("0 due, 0 waiting", go("due", on=date(2027, 3, 1))[1])
         self.assertEqual(go("close", "9")[0], 2)
         self.assertEqual(go("add", "--who", "B", "--where", "x", "--about", "y", "--next", "soon")[0], 2)
@@ -435,6 +545,8 @@ class People(unittest.TestCase):
         self.assertIn("3 people on 2 posts, 1 wrote a comment, 1 came back", out)
         self.assertIn("1 of 3", out)
         self.assertIn("nobody was judged", run(who_engaged.main, a)[1])
+        a.write_text("handle;name;comment\nali.one;Ali;hi\nali.two;Ali;yes\n", encoding="utf-8")
+        self.assertIn("2 people on 1 posts", run(who_engaged.main, a)[1])
 
     def test_read_public(self):
         def post(handle, text, key):
@@ -457,6 +569,12 @@ class People(unittest.TestCase):
             got = read_public.read("https://social.example/@me/10")
         self.assertEqual([p["depth"] for p in got], [0, 1, 2])
         self.assertEqual(got[0]["comment"], "One\ntwo & three")
+
+    def test_deleted_post(self):
+        with mock.patch.object(read_public, "get", return_value={"thread": {"$type": "app.bsky.feed.defs#notFoundPost"}}):
+            code, _, err = run(read_public.main, "https://bsky.app/profile/me.example/post/3abc", "--csv", self.dir / "r.csv")
+        self.assertEqual(code, 1)
+        self.assertIn("does not exist", err)
 
     def test_read_only_public_places(self):
         for bad in ("https://www.linkedin.com/posts/x", "http://social.example/@me/10", "file:///etc/passwd", "https://social.example:8080/@me/10"):
@@ -512,10 +630,25 @@ class Kit(unittest.TestCase):
             for name in set(re.findall(r"\bsocial-[a-z]+(?:-[a-z]+)+", f.read_text(encoding="utf-8"))):
                 self.assertTrue((ROOT / "skills" / name).is_dir(), "{} names {}".format(f, name))
 
+    def test_readme_explains_every_skill(self):
+        rows = re.findall(r"^\| `(social-[a-z-]+)` \| .{20,} \| \".+\" \|$", (ROOT / "README.md").read_text(encoding="utf-8"), re.M)
+        self.assertEqual(sorted(rows), sorted(build.NEEDS))
+
+    def test_direct_install(self):
+        home = ROOT / ".claude-plugin"
+        shop, plugin = (json.loads((home / f).read_text(encoding="utf-8")) for f in ("marketplace.json", "plugin.json"))
+        self.assertEqual([(p["name"], p["source"]) for p in shop["plugins"]], [(plugin["name"], "./")])
+        self.assertIn("{}@{}".format(plugin["name"], shop["name"]), (ROOT / "README.md").read_text(encoding="utf-8"))
+
     def test_commands_in_skills_are_real(self):
         for f in ROOT.glob("skills/*/SKILL.md"):
-            for script in set(re.findall(r"python3 (scripts/\w+\.py)", f.read_text(encoding="utf-8"))):
+            for script, rest in set(re.findall(r"python3 (scripts/\w+\.py)([^\n`]*)", f.read_text(encoding="utf-8"))):
                 self.assertTrue((f.parent / script).is_file(), "{} runs {}".format(f.parent.name, script))
+                # Every option and command named in the text must exist in the script.
+                code = (f.parent / script).read_text(encoding="utf-8")
+                for word in re.findall(r"(--[a-z]+)", rest) + re.findall(r"followups\.py (\w+)|style_check\.py (\w+)|video_kit\.py (\w+)", script[8:] + rest):
+                    for w in filter(None, [word] if isinstance(word, str) else word):
+                        self.assertIn('"{}"'.format(w), code, "{} uses {} {}".format(f.parent.name, script, w))
 
 
 if __name__ == "__main__":

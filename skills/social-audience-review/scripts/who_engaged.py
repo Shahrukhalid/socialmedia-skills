@@ -7,12 +7,16 @@ Each file is one post. It needs a name column. A headline, bio or job column is 
 for --fit and --not, and a comment column shows who wrote something.
 """
 import argparse
-import csv
 import re
 import sys
 from pathlib import Path
 
-COLUMNS = {"name": ("name", "full name", "user", "username", "handle", "author"),
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from read_table import read_table  # noqa: E402
+
+COLUMNS = {"name": ("name", "full name", "user", "author", "username", "handle"),
+           # Two people can share a name, so a handle or address decides who is who.
+           "key": ("handle", "username", "profile url", "profile link", "profile", "linkedin url", "url", "user"),
            "about": ("headline", "bio", "title", "job", "occupation", "about", "description"),
            "comment": ("comment", "text", "reply", "message")}
 
@@ -33,18 +37,17 @@ def has(text, wanted):
 def collect(files):
     people = {}
     for f in files:
-        with Path(f).open(encoding="utf-8-sig", newline="") as fh:
-            rows = list(csv.DictReader(fh))
+        _, rows = read_table(f, sum(COLUMNS.values(), ()))
         if not rows:
             continue
-        name, about, comment = (column(rows[0], k) for k in COLUMNS)
+        name, key, about, comment = (column(rows[0], k) for k in COLUMNS)
         if not name:
             raise ValueError("{} has no name column. Columns: {}".format(f, ", ".join(h for h in rows[0] if h)))
         for r in rows:
             who = (r.get(name) or "").strip()
             if not who:
                 continue
-            p = people.setdefault(who.lower(), {"name": who, "about": "", "posts": set(), "comments": 0})
+            p = people.setdefault(((r.get(key) or "").strip() if key else "").lower() or who.lower(), {"name": who, "about": "", "posts": set(), "comments": 0})
             p["posts"].add(str(f))
             p["about"] = p["about"] or (r.get(about) or "").strip() if about else p["about"]
             p["comments"] += bool(comment and (r.get(comment) or "").strip())

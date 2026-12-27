@@ -41,6 +41,7 @@ COMPOSE = {
     "threads": "https://www.threads.com/intent/post?text=",
 }
 LOG = Path("social/results/published.jsonl")
+MENTION = re.compile(r"(?<![\w@/.])@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})")
 
 
 class Refused(Exception):
@@ -137,8 +138,17 @@ def to_bluesky(text, image, alt, at, key):
     record = {"$type": "app.bsky.feed.post", "text": text,
               "createdAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     marks = facets(text)
+    # @names become links only with the number of the account behind them.
+    for m in MENTION.finditer(text):
+        try:
+            did = call(server + "/xrpc/com.atproto.identity.resolveHandle?handle=" + urllib.parse.quote(m.group(1)), headers=auth)["did"]
+        except (Refused, KeyError):
+            continue
+        start = len(text[:m.start()].encode("utf-8"))
+        marks.append({"index": {"byteStart": start, "byteEnd": start + len(m.group().encode("utf-8"))},
+                      "features": [{"$type": "app.bsky.richtext.facet#mention", "did": did}]})
     if marks:
-        record["facets"] = marks
+        record["facets"] = sorted(marks, key=lambda f: f["index"]["byteStart"])
     if image:
         kind = mimetypes.guess_type(image.name)[0]
         blob = call(server + "/xrpc/com.atproto.repo.uploadBlob", image.read_bytes(), dict(auth, **{"Content-Type": kind}))["blob"]
@@ -212,7 +222,7 @@ def main(argv=None):
     ap.add_argument("--image", type=Path)
     ap.add_argument("--alt", default="")
     ap.add_argument("--at", help="publish later (Mastodon), like 2027-01-31T18:30:00+05:00")
-    ap.add_argument("--limit", type=int, help="your Mastodon server's own limit")
+    ap.add_argument("--limit", type=int, help="your own limit: a Mastodon server, or X Premium")
     ap.add_argument("--send", metavar="CODE", help="publish: the code from the preview")
     a = ap.parse_args(argv)
 
@@ -221,7 +231,7 @@ def main(argv=None):
         return code
 
     try:
-        text = Path(a.file).read_bytes().decode("utf-8-sig").replace("\r\n", "\n").strip()
+        text = check_post.decode(Path(a.file).read_bytes()).replace("\r\n", "\n").strip()
         picture = a.image.read_bytes() if a.image else b""
     except (OSError, UnicodeDecodeError) as e:
         return stop("Cannot read: {}".format(e))
@@ -229,8 +239,11 @@ def main(argv=None):
         return stop("Use a PNG, JPEG or WebP picture.")
     if a.image and a.network != "telegram" and not a.alt.strip():
         return stop("Describe the picture with --alt.")
-    if a.limit and a.network != "mastodon":
-        return stop("--limit is only for mastodon.")
+    if a.limit is not None and (a.limit < 1 or a.network not in ("mastodon", "x")):
+        return stop("--limit is only for mastodon or x, and must be 1 or more.")
+    kit = Path(__file__).resolve().parent.parent
+    if kit in (Path.cwd().resolve(), *Path.cwd().resolve().parents):
+        return stop("Run this from the project folder, not from inside the skill: the list of published posts must stay with the project.")
     at = None
     if a.at:
         if a.network != "mastodon":
@@ -280,7 +293,10 @@ def main(argv=None):
     if a.send != code:
         return stop("The code does not match this text, picture, account and time. Look at the preview again.", 1)
     # Written first: if this computer stops in the middle, the post is not sent twice.
-    remember(code=code, state="unknown", network=a.network)
+    try:
+        remember(code=code, state="unknown", network=a.network)
+    except OSError as e:
+        return stop("Not published: cannot write {} ({}). Without it, a post could go out twice.".format(LOG, type(e).__name__), 1)
     try:
         where = SEND[a.network](text, a.image, a.alt, at, code)
     except Unsure as e:

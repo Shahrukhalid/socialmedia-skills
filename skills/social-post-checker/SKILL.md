@@ -16,10 +16,11 @@ The last look before publishing. Read `references/house-rules.md`. Do not rewrit
 python3 scripts/check_post.py instagram threads social/drafts/post.txt
 python3 scripts/check_post.py youtube description.txt --title "Title" --tags "first tag,second"
 python3 scripts/check_post.py mastodon post.txt --limit 1000
+python3 scripts/check_post.py x post.txt --limit 25000
 python3 scripts/check_post.py --list
 ```
 
-It counts the way each platform counts: links, emoji, line breaks and bytes differ. `--list` shows every limit with its source and the date it was checked. Limits marked `secondary` come from a publishing tool, because the platform does not publish the number where we could read it. If the date is more than six months old, open the source and check again.
+It counts the way each platform counts: links, emoji and line breaks differ. `--limit` is for a Mastodon server with its own number, or for X Premium. `--list` shows every limit with its source and the date it was checked. Limits marked `secondary` come from a publishing tool, because the platform does not publish the number where we could read it. If the date is more than six months old, open the source and check again.
 
 ## 2. Compare it with their own writing
 

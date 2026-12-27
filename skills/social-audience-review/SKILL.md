@@ -14,7 +14,7 @@ Many likes from the wrong people feel good and change nothing. Read `references/
 **"Describe the person you want to reach, in ten words."** Without an answer, count people but judge nobody. Never invent a target group, and never hand over a list of "prospects" that rests on your guess.
 
 ## Steps
-1. **Get lists.** One table per post with names, and the headline or bio if the export has it. The person exports or types them. Do not collect them from networks that forbid it. For public Bluesky and Mastodon replies: `python3 scripts/read_public.py ADDRESS --csv post1.csv`
+1. **Get lists.** One table per post with names, and the headline or bio if the export has it. The person exports or types them. A column with the handle or profile address keeps two people with the same name apart. Do not collect lists from networks that forbid it. For public Bluesky and Mastodon replies: `python3 scripts/read_public.py ADDRESS --csv post1.csv`
 2. **Count:**
 
    ```bash

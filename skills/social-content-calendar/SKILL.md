@@ -37,6 +37,6 @@ Offer this once the plan has a yes. It makes a calendar file that opens on any p
 python3 scripts/make_reminders.py social/calendar.md --zone Asia/Karachi -o social/reminders.ics
 ```
 
-Write dates like 2027-01-31 and times like 18:30. Rows without both are named and left out. Windows often does not know zone names: give the shift instead, `--zone +05:00`. A shift does not follow summer time, so in countries that change their clocks make one file for each period.
+Write dates like 2027-01-31 and times like 18:30. Rows without both are named and left out. The plan of social-campaign-planner works too. Windows often does not know zone names: give the shift instead, `--zone +05:00`. A shift does not follow summer time, so in countries that change their clocks make one file for each period.
 
 For ideas use social-idea-finder, for a launch social-campaign-planner. Offer to write the first two posts with social-post-writer. Do not write the whole month unasked.

@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-26",
+  "checked": "2026-12-27",
   "note": "Limits only. No reach or ranking claims. 'basis' says where a number comes from: official = the platform's own documentation, secondary = a publishing tool's documentation, because the platform does not publish the number on a page we could read.",
   "platforms": {
     "linkedin": {
@@ -9,15 +9,17 @@
       "posting_source": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api"
     },
     "x": {
-      "name": "X", "count": "x_weighted", "text_max": 280, "thread": true,
+      "name": "X", "count": "x_weighted", "text_max": 280, "thread": true, "note": "280 is for free accounts. With X Premium, pass your own number with --limit.",
       "basis": "official", "source": "https://docs.x.com/fundamentals/counting-characters",
       "posting": "No free API plan is listed. Creating a post is billed, and a post with a link costs more than one without.",
       "posting_source": "https://docs.x.com/x-api/getting-started/pricing"
     },
     "instagram": {
-      "name": "Instagram", "count": "utf16_newline2", "text_max": 2200, "hashtags_max": 30, "mentions_max": 20, "alt_max": 1000,
+      "name": "Instagram", "count": "utf16_newline2", "text_max": 2200, "hashtags_max": 5, "mentions_max": 20, "alt_max": 1000,
       "links": "not_clickable", "media": "required", "carousel_max": 10,
       "basis": "official", "source": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media",
+      "hashtags_source": "https://www.socialmediatoday.com/news/instagram-implements-new-limits-on-hashtag-use/808309/",
+      "hashtags_note": "Instagram announced 5 per caption in December 2025. Its page for developers still says 30.",
       "posting": "Professional accounts only. Media must sit on a public web address while it is being published.",
       "posting_source": "https://developers.facebook.com/docs/instagram-platform/content-publishing/"
     },
@@ -41,7 +43,7 @@
       "basis": "official", "source": "https://developers.tiktok.com/docs/en/content-posting-api-reference-photo-post"
     },
     "youtube": {
-      "name": "YouTube", "count": "utf8_bytes", "text_max": 5000, "title_required": true, "title_max": 100, "title_count": "codepoints", "tags_total_max": 500,
+      "name": "YouTube", "count": "codepoints", "text_max": 5000, "bytes_note": 5000, "title_required": true, "title_max": 100, "tags_total_max": 500,
       "forbidden": "<>", "media": "video",
       "basis": "official", "source": "https://developers.google.com/youtube/v3/docs/videos"
     },

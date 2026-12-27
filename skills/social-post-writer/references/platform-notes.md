@@ -10,12 +10,12 @@ platform's documentation. The rest is writing advice: use judgement, and trust t
 - Short paragraphs. No wall of hashtags.
 
 ## X
-- **Fact:** a link always counts as 23 characters, and an emoji as 2, however long it looks.
+- **Fact:** 280 characters for free accounts, more with Premium. A link always counts as 23, and an emoji as 2, however long it looks.
 - **Fact:** publishing through the API is billed per post, and a post with a link costs more.
 - One thought per post. In a thread, each part must make sense when somebody sees it alone.
 
 ## Instagram
-- **Fact:** 30 hashtags and 20 mentions at most. Publishing through the API needs a professional account.
+- **Fact:** 5 hashtags since December 2025 (older guides say 30), and 20 mentions at most. Publishing through the API needs a professional account.
 - Links in a caption cannot be tapped. Name the place where the link is.
 - The picture does the first job, the caption the second. Do not repeat the picture in words.
 
@@ -33,7 +33,7 @@ platform's documentation. The rest is writing advice: use judgement, and trust t
 - The first spoken sentence must say what the viewer gets. The caption carries the search words.
 
 ## YouTube
-- **Fact:** the title holds 100 characters and the description 5,000 bytes, so non-Latin text runs out sooner. `<` and `>` are not allowed.
+- **Fact:** the title holds 100 characters and the description 5,000. `<` and `>` are not allowed.
 - The title states the promise, the first line of the description repeats it in other words, then chapters and links.
 
 ## Pinterest

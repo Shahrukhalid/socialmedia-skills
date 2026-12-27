@@ -33,6 +33,9 @@ def main(argv=None):
     if target == HERE:
         print("That is the folder of this kit itself.", file=sys.stderr)
         return 2
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     done, kept = [], []
     for src in sorted(p for p in HERE.iterdir() if p.is_dir()):
         to = target / src.name
@@ -61,4 +64,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except OSError as e:
+        print("Not finished: {}. Close programs that use the folder, or choose another one with --to.".format(e), file=sys.stderr)
+        sys.exit(1)

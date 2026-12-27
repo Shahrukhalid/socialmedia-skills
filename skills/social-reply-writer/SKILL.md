@@ -40,6 +40,9 @@ Put every item into one group, and answer in this order:
 ## Comments on other people's posts
 Read the whole post first. Add one of these, or do not comment: a fact with its source, a counter-example the person really has, or a question they want answered. If you do not know whether they have lived it, ask. Never write "in my experience" for them. No link to their own business unless someone asked.
 
+## Sharing somebody else's post
+A share with your own words is a post of its own. Say in the first line what the person adds: what they would do differently, what happened when they tried it, or for whom it does not work. Two to four sentences. Name the author, do not retell their post, and share nothing the person has not read to the end.
+
 ## Hand over
 A numbered list: who, what they said in short, the group, the reply. Mark replies that contain a promise, a price or a discount with **needs your OK**. The person sends them, or gives a clear yes for each one.
 

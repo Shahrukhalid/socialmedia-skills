@@ -27,7 +27,7 @@ Translate the effect, not the words. Read `references/house-rules.md`.
    python3 scripts/check_post.py x new.txt
    ```
 
-   `facts` compares numbers, links and accounts in any language. Ignore its remarks on names and "not" when the script or language changed, and check those two yourself. Some networks count certain scripts double or in bytes, so the same thought may no longer fit.
+   `facts` compares numbers, links and accounts in any language. Ignore its remarks on names, units, written-out numbers and "not" when the script or language changed, and check those yourself. Some networks count certain scripts double, so the same thought may no longer fit.
 
 ## Details that go wrong
 - Dates: write the month as a word. 03/04 is two different days.

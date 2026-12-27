@@ -31,7 +31,7 @@ def table(text):
         cells = [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line.strip("|"))]
         if head is None:
             low = [c.lower() for c in cells]
-            if "date" in low:
+            if any(c.startswith("date") for c in low):
                 head = low
             continue
         if all(re.fullmatch(r":?-+:?", c or "-") for c in cells):
@@ -60,14 +60,14 @@ def fold(line):
 
 
 def build(text, zone, minutes, now):
-    events, skipped = [], []
+    events, skipped, seen = [], [], {}
     for row in table(text):
         status = pick(row, "status").lower()
-        if status in ("published", "idea"):
+        if status.startswith(("published", "idea")):
             continue
         day = re.search(r"\d{4}-\d{2}-\d{2}", pick(row, "date"))
-        clock = re.search(r"\b(\d{1,2}):(\d{2})\s*([ap]m)?", pick(row, "time"), re.I)
-        name = "{}: {}".format(pick(row, "platform") or "Post", pick(row, "subject") or "no subject")
+        clock = re.search(r"\b(\d{1,2}):(\d{2})\s*(?:([ap])\.?m\b)?", pick(row, "time") or re.sub(r"\d{4}-\d{2}-\d{2}", " ", pick(row, "date")), re.I)
+        name = "{}: {}".format(pick(row, "platform") or pick(row, "network") or "Post", pick(row, "subject") or pick(row, "post") or "no subject")
         try:
             if not (day and clock):
                 raise ValueError
@@ -75,7 +75,7 @@ def build(text, zone, minutes, now):
             if clock.group(3):
                 if not 1 <= hour <= 12:
                     raise ValueError
-                hour = hour % 12 + (12 if clock.group(3).lower() == "pm" else 0)
+                hour = hour % 12 + (12 if clock.group(3).lower() == "p" else 0)
             at = datetime.strptime(day.group(), "%Y-%m-%d").replace(hour=hour, minute=int(clock.group(2)), tzinfo=zone)
         except ValueError:
             skipped.append(name)
@@ -83,7 +83,10 @@ def build(text, zone, minutes, now):
         start = at.astimezone(timezone.utc)
         need = next((v for k, v in row.items() if k.startswith("material")), "")
         note = "Status: {}\nMaterial: {}".format(status or "not set", need or "none")
-        uid = hashlib.sha256("{}|{}".format(day.group(), name).encode("utf-8")).hexdigest()[:24]
+        # The same id when the plan is saved again, another one for a second post like it on that day.
+        same = "{}|{}".format(day.group(), name)
+        seen[same] = seen.get(same, 0) + 1
+        uid = hashlib.sha256((same if seen[same] == 1 else "{}|{}".format(same, seen[same])).encode("utf-8")).hexdigest()[:24]
         form = "%Y%m%dT%H%M%SZ"
         events += ["BEGIN:VEVENT", "UID:{}@social-calendar".format(uid), "DTSTAMP:" + now.strftime(form),
                    "DTSTART:" + start.strftime(form), "DTEND:" + (start + timedelta(minutes=15)).strftime(form),
@@ -116,7 +119,9 @@ def main(argv=None):
         print("Time zone {} is not known here. Give it as a shift, for example +05:00.".format(a.zone), file=sys.stderr)
         return 2
     try:
-        made, n, skipped = build(Path(a.file).read_text(encoding="utf-8-sig"), zone, max(0, a.minutes), datetime.now(timezone.utc))
+        raw = Path(a.file).read_bytes()
+        text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
+        made, n, skipped = build(text, zone, max(0, a.minutes), datetime.now(timezone.utc))
     except (OSError, UnicodeDecodeError) as e:
         print("Cannot read the plan: {}".format(e), file=sys.stderr)
         return 2
@@ -125,7 +130,11 @@ def main(argv=None):
     if not n:
         print("Nothing to remind about. Dates must look like 2027-01-31 and times like 18:30.", file=sys.stderr)
         return 1
-    Path(a.out).write_bytes(made.encode("utf-8"))
+    try:
+        Path(a.out).write_bytes(made.encode("utf-8"))
+    except OSError as e:
+        print("Cannot save: {}".format(e), file=sys.stderr)
+        return 2
     print("Saved {} with {} reminders".format(a.out, n))
     return 0
 

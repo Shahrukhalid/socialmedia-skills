@@ -38,6 +38,8 @@ If the person has another posting tool connected to this app, use that when they
    Never run the preview and the sending in one go. The code changes when the text, picture, account or time changes: then show the new preview and ask again.
 4. **Report** the address it prints. Published posts are listed in `social/results/published.jsonl`.
 
+The script publishes one post at a time. For a thread, publish the first part, then let the person add the others as replies. On Bluesky, links, hashtags and full names like @name.example can be tapped.
+
 Mastodon can publish later by itself: `--at 2027-01-31T18:30:00+05:00`.
 
 ## When it goes wrong

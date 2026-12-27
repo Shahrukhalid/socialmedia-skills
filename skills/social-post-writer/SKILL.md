@@ -39,7 +39,7 @@ From the person's folder, read what exists: `social/brand.md`, `social/style-rul
    python3 scripts/check_post.py x social/drafts/my-post.txt --split
    ```
 
-   The scripts are inside this skill's folder. `--split` cuts a long text into a numbered thread. Read every part again afterwards, because a cut can break a thought.
+   `--split` cuts a long text into a numbered thread. Read every part again afterwards, because a cut can break a thought.
 
 ## What to hand over
 1. The post in a block that is ready to copy.
