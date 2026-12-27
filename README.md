@@ -11,7 +11,7 @@
 [![Release](https://img.shields.io/github/v/release/Shahrukhalid/socialmedia-skills?color=FFC629&labelColor=1B1A17)](https://github.com/Shahrukhalid/socialmedia-skills/releases/latest)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-FFC629?labelColor=1B1A17)](LICENSE)
 
-**Works with: Codex, Antigravity** and other apps that read the open `SKILL.md` format.
+**Works with: Codex, Antigravity, Claude** and other apps that read the open `SKILL.md` format.
 
 A skill is a short instruction book that your writing app reads by itself. These 26 teach it to write posts with your facts and in your voice, to check them, and to wait for your yes. Free, with no account, no paid service and no tracking.
 
@@ -23,11 +23,12 @@ You need [Python](https://www.python.org/downloads/) 3.9 or newer. It takes thre
 
 **1. Download.** Get the [ZIP file](https://github.com/Shahrukhalid/socialmedia-skills/archive/refs/heads/main.zip) and unzip it.
 
-**2. Open a terminal in the unzipped folder** and run the line for your computer:
+**2. Open a terminal in the unzipped folder** and run the line for your app. On Windows, write `py` instead of `python3`.
 
-| Mac or Linux | Windows |
+| Your app | Run this |
 |---|---|
-| `python3 install.py` | `py install.py` |
+| Codex, Antigravity | `python3 install.py` |
+| Claude Code | `python3 install.py --to ~/.claude/skills` |
 
 You should see `Ready, 26 skills`.
 
@@ -61,6 +62,7 @@ The second installer is made by others and keeps its own anonymous statistics.
 |---|---|
 | Codex | `python3 install.py` |
 | Antigravity app and command line | `python3 install.py` |
+| Claude Code | `python3 install.py --to ~/.claude/skills` |
 | Antigravity IDE | `python3 install.py --to ~/.gemini/config/skills` |
 | Only one project | `python3 install.py --project path/to/project` |
 | Another app | `python3 install.py --to path/to/its/skills` |
@@ -105,7 +107,7 @@ It asks about your business and your voice. It saves the answers for every later
 | A plan | "Plan two posts a week for January." |
 | An answer | "Help me reply to this bad review." |
 
-To choose a skill yourself, type `$social-post-writer` in Codex or `/social-post-writer` in Antigravity.
+To choose a skill yourself, type `$social-post-writer` in Codex or `/social-post-writer` in Antigravity and Claude Code.
 
 ## What you get
 
@@ -239,7 +241,7 @@ X charges for each post sent through its interface. TikTok does not accept tools
 <details>
 <summary><b>My app does not see the skills</b></summary>
 
-Restart it first. In Codex, type `/skills` to see the list. If you use the Antigravity IDE, run `python3 install.py --to ~/.gemini/config/skills`.
+Restart it first. In Codex, type `/skills` to see the list. Claude Code and the Antigravity IDE have their own folders: open "Which folder does my app use?" [above](#install).
 
 </details>
 
