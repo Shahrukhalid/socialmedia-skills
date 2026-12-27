@@ -35,4 +35,4 @@ Next two posts to bring more of them
 ```
 
 ## Respect
-Work with what people wrote in public under this account's posts. Do not look them up elsewhere, do not guess at sensitive things, and do not build a file about anybody. Delete the lists when the review is done. Answer people because they wrote something, not because they are on a list.
+Work with what people wrote in public under this account's posts. Do not look them up elsewhere, do not guess at sensitive things, and do not build a file about anybody. When the review is done, remind the person that these lists hold names, and suggest deleting them. Do not delete them yourself. Answer people because they wrote something, not because they are on a list.

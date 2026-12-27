@@ -10,12 +10,20 @@ metadata:
 
 Read `references/house-rules.md`. Be brief. The person is under stress: give the next step first, the explanation later.
 
+## If the account was taken over
+Start here, and in this order. Everything else can wait.
+1. Never give a code to anybody, also not to someone who offers help.
+2. Open the platform's own recovery page, typed by hand. Do not click links in messages about it.
+3. Change the password, sign out all devices, check the recovery email and phone, turn on the second sign-in step.
+4. Do the same for the email account behind it.
+5. Take screenshots of what the stranger posted, delete it, look for advertisements or cards that are not yours.
+6. Warn the followers in one line. Then go on below.
+
 ## The first ten minutes
 1. **Is somebody in danger?** Emergency services and the person's own safety come before any post.
 2. **Pause** everything that is scheduled, on every network.
 3. **Save evidence:** screenshots with address and time, before anything is deleted.
-4. **Account taken over?** Go to the platform's own recovery page, typed by hand. Change the password, sign out all devices, check the recovery email. Do not click links in messages about it. Never give a code to anybody, also not to someone who offers help.
-5. **Who decides?** One name. Everybody else stops answering.
+4. **Who decides?** One name. Everybody else stops answering.
 
 ## What kind is it?
 | | First reaction |

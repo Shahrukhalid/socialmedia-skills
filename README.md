@@ -217,6 +217,7 @@ X charges for each post sent through its interface. TikTok does not accept tools
 - **Never twice.** If the connection breaks while sending, the kit says that the post may be public, and does not send it again.
 - **Facts are compared.** After an edit, a tool lists every number, currency, unit, name, link and "not" that disappeared or appeared.
 - **Limits with a source.** Every limit in [`shared/platforms.json`](shared/platforms.json) names its page, the date it was checked, and whether that page is official.
+- **The instructions are tried, not only written.** A real model worked through [27 situations](trials/RESULTS.md): missing facts, a hidden order in an article, a request for fake reviews, a hacked account. What went wrong was repaired.
 - **No magic promises.** Nobody can promise reach, or that a text passes a detector. The style tool only shows where a draft differs from your own writing.
 
 </details>

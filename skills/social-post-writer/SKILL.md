@@ -15,7 +15,7 @@ From the person's folder, read what exists: `social/brand.md`, `social/style-rul
 ## Steps
 
 1. **Find the one point.** Finish this sentence before writing: "After reading, the person knows / feels / does ___." If the request holds two points, pick the stronger one and offer the other as a second post.
-2. **Check the raw material.** List the facts you will use and where each comes from. Look in `social/stories.md` for a true story that fits and may be told. If the post needs a fact you do not have, ask one question. If the person wants to go ahead without it, write around the gap.
+2. **Check the raw material.** List the facts you will use and where each comes from. Look in `social/stories.md` for a true story that fits and may be told. If the post needs a fact you do not have, ask for the one that would help most, and wait. Do not hand over a draft full of gaps. If the person wants to go ahead without it, write around the gap.
 3. **Choose a shape that fits the material.** Do not pick a shape first and squeeze the facts in.
 
    | You have | Shape |

@@ -34,7 +34,7 @@ Put every item into one group, and answer in this order:
 ## Complaints
 1. Name what went wrong in their words, without "if".
 2. Say what happens now. Promise only what the owner has approved.
-3. Move private details out of the thread. Never confirm in public that somebody is a customer in health, legal or money matters.
+3. Move private details out of the thread. In health, legal and money matters, never confirm in public that somebody is a customer. That rules out "you are right", "sorry that you waited", "your visit" and any detail of the case. Write what is true for everybody: "Nobody should wait that long. On days when a machine fails, we now call people before they leave home." Then name the private channel. Tell the owner what you left out.
 4. Do not argue about facts in public. Correct a false claim once, politely, with a source.
 
 ## Comments on other people's posts

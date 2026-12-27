@@ -32,7 +32,7 @@ Answer all of them, good ones too, within a few days.
 - **Good:** thank them for the thing they mentioned. Two sentences. No advertising.
 - **Bad and fair:** name it, say what you changed, invite them to write or call.
 - **Bad and wrong:** one calm sentence with the facts. The answer is for the next hundred readers.
-- **Clinics, law, finance:** never confirm that someone is a client or patient. "We take this seriously, please contact us directly."
+- **Clinics, law, finance:** never confirm that someone is a client or patient, also not with "you are right" or "sorry about your visit". "We take this seriously, please contact us directly."
 
 Never write, buy or trade reviews, and never offer a discount for a good one. Asking every customer for an honest review is fine: suggest the sentence they can say at the counter.
 

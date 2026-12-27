@@ -17,8 +17,19 @@ Repaired after a full audit:
 - **Slides:** the tool refuses to replace your slide text, and names pictures left from an earlier version.
 - **Publishing:** will not run from inside a skill folder, where an update could delete the list that prevents double posts. Names on Bluesky can be tapped.
 
+Better after trying the instructions with a real model (see `trials/RESULTS.md`):
+
+- Your own files stay as they are. A translation was once written over the original.
+- A hacked account: getting it back comes first, everything else after it.
+- Clinics, law and money: no public answer that confirms somebody was a customer.
+- Ramadan and Eid get their expected day in a plan, marked "to be confirmed".
+- The text to post is always in a block of its own, ready to copy.
+- Lists with names are never deleted for you, only pointed out.
+- The browser that makes the slides has no network access.
+
 New:
 
+- 27 situations and a small judge to try the instructions again with any app.
 - Install directly in Codex, Claude and Antigravity.
 - README: every skill explained with a sentence to say, help, and moving pictures. They stand still when your computer asks for less motion.
 

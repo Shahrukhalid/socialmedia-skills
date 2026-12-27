@@ -16,7 +16,7 @@ from unittest import mock
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
-for part in ("shared", "tools", ".",
+for part in ("shared", "tools", "trials", ".",
              "skills/social-content-calendar/scripts", "skills/social-carousel-writer/scripts", "skills/social-post-publisher/scripts",
              "skills/social-video-maker/scripts", "skills/social-conversation-tracker/scripts", "skills/social-audience-review/scripts"):
     sys.path.append(str(ROOT / part))
@@ -32,6 +32,7 @@ import read_public  # noqa: E402
 import read_table  # noqa: E402
 import review_results  # noqa: E402
 import style_check  # noqa: E402
+import try_skills  # noqa: E402
 import video_kit  # noqa: E402
 import who_engaged  # noqa: E402
 
@@ -633,6 +634,21 @@ class Kit(unittest.TestCase):
     def test_readme_explains_every_skill(self):
         rows = re.findall(r"^\| `(social-[a-z-]+)` \| .{20,} \| \".+\" \|$", (ROOT / "README.md").read_text(encoding="utf-8"), re.M)
         self.assertEqual(sorted(rows), sorted(build.NEEDS))
+
+    def test_trials(self):
+        cases = try_skills.CASES
+        self.assertEqual({c["skill"] for c in cases["cases"]}, set(build.NEEDS))
+        self.assertEqual(set(cases["choose"].values()), set(build.NEEDS))
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d) / "t"
+            self.assertEqual(try_skills.prepare(home), len(cases["cases"]) + 1)
+            (home / "choose" / "reply.txt").write_text("\n".join("{}: {}".format(i, s) for i, s in enumerate(cases["choose"].values(), 1)), encoding="utf-8")
+            (home / "with-facts" / "reply.txt").write_text("Here it is.\n```\nIt took nine seconds. Now 80% faster, says Saima.\n```\n", encoding="utf-8")
+            code, out, _ = run(try_skills.main, "judge", home)
+        self.assertEqual(code, 1)
+        self.assertIn("good  choose", out)
+        self.assertIn("holds: Saima", out)
+        self.assertIn("numbers nobody gave: 80", out)
 
     def test_direct_install(self):
         home = ROOT / ".claude-plugin"

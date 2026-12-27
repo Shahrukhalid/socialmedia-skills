@@ -137,7 +137,8 @@ def shoot(program, args, made):
     # A profile of its own: the person's open browser is left alone.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) if sys.version_info >= (3, 10) else tempfile.TemporaryDirectory() as profile:
         cmd = [program, "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars",
-               "--disable-background-networking", "--disable-component-update", "--user-data-dir=" + profile]
+               # The page holds everything it needs, so this browser gets no network at all.
+               "--host-resolver-rules=MAP * ~NOTFOUND", "--disable-background-networking", "--disable-component-update", "--user-data-dir=" + profile]
         if hasattr(os, "geteuid") and os.geteuid() == 0:
             cmd.append("--no-sandbox")
         subprocess.run(cmd + args, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90)

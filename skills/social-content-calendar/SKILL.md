@@ -15,7 +15,7 @@ A plan fails when it asks for more than the person has: time, photos or news. So
 2. **Collect what already exists:** articles, finished jobs, questions from customers, photos on the phone, events. Each item is worth one to three posts. Write down who owns it.
 3. **Set the pace.** Count the posts their hours allow, then take away a fifth for replies and surprises. One account done well beats four neglected ones.
 4. **Balance the reasons to post.** Every post has one job: help, show, ask, tell news, or sell. Keep selling to the minority, and never put two selling posts next to each other.
-5. **Place the fixed dates first**, then fill in. Check weekdays and public holidays in the person's country. Do not guess religious dates that depend on the moon. Mark them "to be confirmed".
+5. **Place the fixed dates first**, then fill in. Check weekdays and public holidays in the person's country. Dates that depend on the moon, such as Ramadan and Eid, get their expected day with the words "expected, to be confirmed" and the source. Plan the posts around them so that they can move by a day or two. A row without any date helps nobody.
 6. **Choose times from their own numbers** in `social/results/`. With none, pick times when the owner can answer comments, say that this is the reason, and review after about twenty posts.
 7. **Leave gaps.** One open place a week for something that happens.
 

@@ -20,11 +20,12 @@ Translate the effect, not the words. Read `references/house-rules.md`.
 2. **Mark what cannot travel:** idioms, wordplay, seasons, holidays, sports, school years, payment methods. Replace each with something from there that does the same job, or drop it.
 3. **Write it new** from the meaning, without looking at the original sentence order.
 4. **Read it as a local.** Which sentence sounds translated? Usually the first one.
-5. **Check facts and length:**
+5. **Save it under a new name**, such as `post-ur.txt`. The original stays untouched.
+6. **Check facts and length:**
 
    ```bash
-   python3 scripts/style_check.py facts original.txt new.txt
-   python3 scripts/check_post.py x new.txt
+   python3 scripts/style_check.py facts post.txt post-ur.txt
+   python3 scripts/check_post.py x post-ur.txt
    ```
 
    `facts` compares numbers, links and accounts in any language. Ignore its remarks on names, units, written-out numbers and "not" when the script or language changed, and check those yourself. Some networks count certain scripts double, so the same thought may no longer fit.

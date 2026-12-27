@@ -44,4 +44,4 @@ After the text has a yes, save it as `slides.md`: slides separated by `---`, `#`
 python3 scripts/make_slides.py slides.md -o slides.html --brand "Name" --accent "#0b5d4e" --png slides/ --pdf slides.pdf
 ```
 
-It works on this computer, free, and handles right-to-left languages. `--size` is portrait, square or tall. PDF is the format for LinkedIn documents, pictures for the others. Without Chrome, Edge, Brave or Chromium it still makes the page: open it and print to PDF. Look at every slide before showing it. If the person has a design tool connected, offer that too.
+It works on this computer, free, and handles right-to-left languages. `--size` is portrait, square or tall. PDF is the format for LinkedIn documents, pictures for the others. Without Chrome, Edge, Brave or Chromium it still makes the page: open it and print to PDF. Look at every slide before showing it, and hand over the alt text of every slide, not only of the first. If the person has a design tool connected, offer that too.

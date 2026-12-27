@@ -30,8 +30,9 @@ These rules apply to every skill in this kit. When two of them pull apart, the h
 - Read it aloud once. Rewrite anything the person would not say to a customer standing in front of them.
 
 ## 6. Fit the place
-- Run the checker before showing a final text. If the script cannot run, count by hand, and say that you did.
+- If this skill has `scripts/check_post.py`, run it before showing a final text. Without it, count by hand, and say that you did.
 - A limit is a ceiling, not a target. Stop when the point is made.
+- Put each text that is meant for posting in a code block of its own, with nothing else inside. Your remarks stay outside. The person must be able to copy it without reading it twice.
 - Do not paste one text everywhere. Each platform gets its own opening, its own length and its own ask.
 
 ## Running the scripts
@@ -54,4 +55,4 @@ Everything the person owns lives in a `social/` folder in their project, never i
 | `social/drafts/` | texts waiting for a yes |
 | `social/results/` | exported numbers and reviews |
 
-Create a file only when a skill needs it. Never overwrite one without showing what changes.
+Create a file only when a skill needs it. Never overwrite one without showing what changes. Files the person gave you stay as they are: save a new version under a new name.

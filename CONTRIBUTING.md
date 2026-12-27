@@ -10,6 +10,8 @@ Thank you for helping. Small, clear changes are the easiest to accept.
 - Write your own text. Do not paste from other skill collections.
 - No reach promises, no invented numbers, no paid service as a requirement.
 
+- **Changed an instruction?** Try it: `python3 trials/try_skills.py --help`. Add a case when you found a new way to fail.
+
 Before you open a pull request:
 
 ```bash

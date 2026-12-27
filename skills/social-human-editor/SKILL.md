@@ -12,7 +12,7 @@ Input: a text that is right but sounds wrong. Output: the same facts, in this pe
 
 ## Steps
 
-1. **Keep the original.** Save it as `before.txt`. You will compare against it.
+1. **Keep the original.** Save it as `before.txt`, or leave the file you were given as it is. The new text goes into another file. You will compare the two.
 2. **Find the voice.** Look in `social/brand.md`, `social/style-rules.md` and `social/voice/`. With none of these, ask for two or three texts the person wrote without help: messages to customers are ideal. Save them in `social/voice/`, one file each. If they have none, go on and say that the voice is a guess.
 3. **Measure:**
 
